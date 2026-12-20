@@ -92,3 +92,15 @@ For the owner deployment, connect the GitHub repository to Render and select mai
 On the first boot of an empty database only, sign in through the administrator portal with admin@example.invalid and the generated INITIAL_ADMIN_PASSWORD from the private Render environment. Change the password immediately, then remove INITIAL_ADMIN_PASSWORD from the service and Blueprint. No local users or stock are copied. Never commit credentials.
 
 Use fictional data only. Free Postgres expires after 30 days, uploaded files are temporary, and this demo disables outbound email. Password reset delivery requires a separate mail provider. Back up any required test data before expiry. See [Render Free limits](https://render.com/docs/free).
+
+### Recover the hosted demo administrator
+
+In the Render web service, add a temporary environment variable named DEMO_ADMIN_RESET_PASSWORD.
+Use a fresh, randomly generated password of 24 to 128 characters. Save and deploy the service.
+Look for "Demo admin recovery applied" in the startup logs. Remove the variable and redeploy.
+Sign in at /login/?portal=admin with admin@example.invalid and the new password.
+Change it under Password after signing in. Keep passwords out of Git, chat and screenshots.
+
+Only the active, original demo administrator is eligible. This operation invalidates existing
+sessions for that account. A previously consumed recovery password cannot reset the account
+again. The initial password variable only applies on a completely empty database.

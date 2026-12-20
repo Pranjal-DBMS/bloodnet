@@ -675,3 +675,10 @@ class Notification(models.Model):
     notification_type = models.CharField(max_length=50, default="Update")
     created_date = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
+
+
+class DemoAdminRecovery(models.Model):
+    """Remember consumed recovery passwords across restarts and password changes."""
+
+    password_hash = models.CharField(max_length=128, editable=False)
+    used_at = models.DateTimeField(auto_now_add=True)
