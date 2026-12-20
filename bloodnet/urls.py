@@ -3,9 +3,12 @@ from django.urls import path
 
 from core import views as v
 
+from .health import health
+
 reset_template = "core/password_recovery.html"
 
 urlpatterns = [
+    path("healthz/", health, name="health"),
     path(
         "forgot-password/",
         v.PasswordRecoveryView.as_view(

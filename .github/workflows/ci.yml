@@ -1,0 +1,77 @@
+name: BloodNet CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: bloodnet
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d bloodnet"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_NAME: bloodnet
+      DB_USER: postgres
+      DB_PASSWORD: ci-only
+      DB_HOST: 127.0.0.1
+      DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements-production.txt
+          python -m pip check
+          echo "SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(64))')" >> "$GITHUB_ENV"
+      - name: Validate schema and migrate a clean database
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+          python manage.py migrate --noinput
+      - name: Test on PostgreSQL
+        run: python manage.py test --noinput --settings=bloodnet.ci
+      - name: Check JavaScript
+        run: |
+          node --check browser_check.cjs
+          for file in core/static/core/*.js; do node --check "$file"; done
+      - name: Build and smoke-test production
+        env:
+          DJANGO_SETTINGS_MODULE: bloodnet.production
+          DATABASE_URL: postgres://postgres:ci-only@127.0.0.1:5432/bloodnet
+          RENDER_EXTERNAL_HOSTNAME: localhost
+        run: |
+          python manage.py check --deploy
+          python manage.py collectstatic --noinput
+          gunicorn bloodnet.wsgi:application --bind 127.0.0.1:8000 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 -H 'X-Forwarded-Proto: https' http://localhost:8000/healthz/ | grep -q '"ok"'
+          for route in / /login/ /static/core/style.css; do
+            test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' "http://localhost:8000$route")" = 200
+          done
+

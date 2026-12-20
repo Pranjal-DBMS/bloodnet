@@ -1,0 +1,4 @@
+-r requirements.txt
+dj-database-url>=2.3,<4
+gunicorn>=23,<27
+whitenoise>=6.8,<7
