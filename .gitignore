@@ -21,3 +21,14 @@ media/
 .venv*/
 .vscode/
 .idea/
+
+# Local demo recordings, QA captures and backup exports
+/demo_frames/
+/BloodNet_UI/
+/qa-*.png
+/*_backup.css
+/*.zip
+/*.mp4
+*.bak
+*.sql
+*.dump
