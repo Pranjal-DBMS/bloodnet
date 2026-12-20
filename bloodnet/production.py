@@ -8,6 +8,7 @@ from . import settings as base
 from .settings import *  # noqa: F403
 
 DEBUG = False
+DEMO_MODE = True
 ALLOWED_HOSTS = [os.environ["RENDER_EXTERNAL_HOSTNAME"]]
 CSRF_TRUSTED_ORIGINS = [f"https://{ALLOWED_HOSTS[0]}"]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

@@ -510,6 +510,13 @@
 
         <main id="main-content" tabindex="-1">
 
+            {% if demo_mode %}
+                <div class="notice" role="note">
+                    Academic demo only. Use fictional details. Do not submit real emergencies
+                    or medical records. Uploads are temporary and email delivery is disabled.
+                </div>
+            {% endif %}
+
             {% if messages %}
 
                 <div

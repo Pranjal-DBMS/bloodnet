@@ -80,3 +80,15 @@ Ruff is an optional development tool. Run `ruff check .` and `ruff format --chec
 - On Find Blood Banks, choose **Use my location** to update results as the device moves. The visible tab refreshes reported inventory every 30 seconds. **Clear location** stops tracking. City, bank name and PIN work without GPS. Radius filters exclude branches with missing coordinates. Distances are approximate straight-line kilometres. Google Maps opens separately for directions.
 - OpenStreetMap listings are optional, user-triggered snapshots, separate from approved BloodNet banks. They include donation facilities, may be incomplete, and do not verify stock. Public lookup shares rounded coordinates with an Overpass server. Use HTTPS or localhost for geolocation.
 - Run the browser checks with TEST_LIVE_ADDRESS=1 to also exercise a real public Lucknow lookup. The browser uses simulated coordinates for reproducibility.
+
+## CI and Render demo
+
+[CI runs](https://github.com/Pranjal-DBMS/bloodnet/actions/workflows/ci.yml) · [Open the Render Blueprint](https://render.com/deploy?repo=https://github.com/Pranjal-DBMS/bloodnet)
+
+Pushes and pull requests to main run Django tests on PostgreSQL 16 and build the production application. The Linux runner starts Gunicorn and checks the database, login page, home page and static CSS. The baseline branch is preserved separately.
+
+For the owner deployment, connect the GitHub repository to Render and select main. Review the Blueprint and confirm that both the web service and Postgres have the Free plan. Render generates the secrets and connects the database. Subsequent main deployments use After CI Checks Pass. Check the revision in Events and verify that /healthz/ returns HTTP 200 with status ok.
+
+On the first boot of an empty database only, sign in through the administrator portal with admin@example.invalid and the generated INITIAL_ADMIN_PASSWORD from the private Render environment. Change the password immediately, then remove INITIAL_ADMIN_PASSWORD from the service and Blueprint. No local users or stock are copied. Never commit credentials.
+
+Use fictional data only. Free Postgres expires after 30 days, uploaded files are temporary, and this demo disables outbound email. Password reset delivery requires a separate mail provider. Back up any required test data before expiry. See [Render Free limits](https://render.com/docs/free).

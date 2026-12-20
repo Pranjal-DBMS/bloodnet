@@ -65,6 +65,7 @@ jobs:
           DATABASE_URL: postgres://postgres:ci-only@127.0.0.1:5432/bloodnet
           RENDER_EXTERNAL_HOSTNAME: localhost
         run: |
+          bash -n scripts/start.sh
           python manage.py check --deploy
           python manage.py collectstatic --noinput
           gunicorn bloodnet.wsgi:application --bind 127.0.0.1:8000 &
@@ -74,4 +75,3 @@ jobs:
           for route in / /login/ /static/core/style.css; do
             test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' "http://localhost:8000$route")" = 200
           done
-
