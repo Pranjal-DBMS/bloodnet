@@ -1,0 +1,236 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="page-head">
+
+    <a
+        href="{% url 'detail' 'donations' donation.pk %}"
+        class="detail-back-link"
+    >
+        &larr; Back to Donation Details
+    </a>
+
+    <small>
+        MANAGEMENT / DONATIONS / STOCK PROCESSING
+    </small>
+
+    <h1>Process Donation Stock</h1>
+
+    <p>
+        Record eligible blood components after
+        medical screening and processing.
+    </p>
+
+</div>
+
+
+<section class="panel detail-panel">
+
+    <div class="detail-section-heading">
+
+        <h3>Donation Information</h3>
+
+        <span class="detail-status status-success">
+            Verified
+        </span>
+
+    </div>
+
+    <div class="detail-grid">
+
+        <div class="detail-field">
+
+            <span class="detail-label">
+                Donation Reference
+            </span>
+
+            <div class="detail-value">
+                {{ donation.donation_reference|default:"—" }}
+            </div>
+
+        </div>
+
+        <div class="detail-field">
+
+            <span class="detail-label">
+                Donor
+            </span>
+
+            <div class="detail-value">
+                {{ donation.donor }}
+            </div>
+
+        </div>
+
+        <div class="detail-field">
+
+            <span class="detail-label">
+                Blood Group
+            </span>
+
+            <div class="detail-value">
+                {{ donation.blood_group }}
+            </div>
+
+        </div>
+
+        <div class="detail-field">
+
+            <span class="detail-label">
+                Original Donated Units
+            </span>
+
+            <div class="detail-value">
+                {{ donation.donated_units }}
+            </div>
+
+        </div>
+
+        <div class="detail-field">
+
+            <span class="detail-label">
+                Donation Date
+            </span>
+
+            <div class="detail-value">
+                {{ donation.donation_date }}
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="panel detail-panel">
+
+    <h3>Eligible Blood Components</h3>
+
+    <div class="stock-process-notice">
+
+        Enter only medically cleared and properly
+        processed blood units.
+
+        Whole blood and its processed components
+        must not be counted together.
+
+        This action does not allocate additional
+        digital blood credits.
+
+    </div>
+
+    <form method="post" class="stock-process-form">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+
+            <div class="stock-process-errors">
+
+                {{ form.non_field_errors }}
+
+            </div>
+
+        {% endif %}
+
+        <div class="stock-component-grid">
+
+            <div class="stock-input-group">
+
+                {{ form.whole_blood.label_tag }}
+
+                {{ form.whole_blood }}
+
+                {{ form.whole_blood.errors }}
+
+            </div>
+
+            <div class="stock-input-group">
+
+                {{ form.rbc.label_tag }}
+
+                {{ form.rbc }}
+
+                {{ form.rbc.errors }}
+
+            </div>
+
+            <div class="stock-input-group">
+
+                {{ form.plasma.label_tag }}
+
+                {{ form.plasma }}
+
+                {{ form.plasma.errors }}
+
+            </div>
+
+            <div class="stock-input-group">
+
+                {{ form.platelets.label_tag }}
+
+                {{ form.platelets }}
+
+                {{ form.platelets.errors }}
+
+            </div>
+
+        </div>
+
+        <div class="stock-clearance">
+
+            <label>
+
+                {{ form.medical_clearance }}
+
+                {{ form.medical_clearance.label }}
+
+            </label>
+
+            {{ form.medical_clearance.errors }}
+
+        </div>
+
+        <div class="stock-input-group">
+
+            {{ form.remarks.label_tag }}
+
+            {{ form.remarks }}
+
+            {{ form.remarks.errors }}
+
+        </div>
+
+        <p class="stock-final-warning">
+
+            Stock intake is recorded as a final
+            processing operation for this donation.
+
+            Please verify all quantities before submitting.
+
+        </p>
+
+        <div class="stock-process-actions">
+
+            <button type="submit" class="btn-primary">
+
+                Confirm &amp; Update Blood Stock
+
+            </button>
+
+            <a
+                href="{% url 'detail' 'donations' donation.pk %}"
+                class="detail-back-link"
+            >
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

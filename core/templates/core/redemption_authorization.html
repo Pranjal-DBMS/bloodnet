@@ -1,0 +1,304 @@
+{% with auth=redemption_authorization %}
+
+<section class="panel detail-panel redemption-authorization">
+
+    <div class="authorization-header">
+
+        <div>
+
+            <small>BLOODNET</small>
+
+            <h2>Digital Blood Redemption Authorization</h2>
+
+            <p>Blood Savings Account Redemption</p>
+
+        </div>
+
+        <span class="detail-status {{ status_class }}">
+
+            {% if auth.status == 'Pending_Issuance' %}
+                Pending Issuance
+            {% else %}
+                {{ auth.status }}
+            {% endif %}
+
+        </span>
+
+    </div>
+
+    <div class="authorization-reference">
+
+        <span>Authorization Reference</span>
+
+        <strong>{{ auth.reference }}</strong>
+
+    </div>
+
+    <div class="detail-grid">
+
+        <div class="detail-field">
+            <span class="detail-label">Recipient</span>
+            <div class="detail-value">
+                {{ auth.recipient_name }}
+            </div>
+        </div>
+
+        <div class="detail-field">
+            <span class="detail-label">Hospital</span>
+            <div class="detail-value">
+                {{ auth.hospital_name }}
+            </div>
+        </div>
+
+        <div class="detail-field">
+            <span class="detail-label">Blood Bank</span>
+            <div class="detail-value">
+                {{ auth.blood_bank }}
+            </div>
+        </div>
+
+        <div class="detail-field">
+            <span class="detail-label">Blood Group</span>
+            <div class="authorization-blood-group">
+                {{ auth.blood_group }}
+            </div>
+        </div>
+
+        <div class="detail-field">
+            <span class="detail-label">Blood Component</span>
+            <div class="detail-value">
+                {{ auth.blood_component }}
+            </div>
+        </div>
+
+        <div class="detail-field">
+            <span class="detail-label">Required Quantity</span>
+            <div class="detail-value">
+                {{ auth.required_units }} unit(s)
+            </div>
+        </div>
+
+        <div class="detail-field">
+
+            <span class="detail-label">
+
+                {% if auth.status == 'Issued' %}
+
+                    Redeemed Credits
+
+                {% elif auth.status == 'Rejected' or auth.status == 'Cancelled' %}
+
+                    Released Credits
+
+                {% else %}
+
+                    Reserved Credits
+
+                {% endif %}
+
+            </span>
+
+            <div class="detail-value">
+                {{ auth.credits_used }}
+            </div>
+
+        </div>
+
+        <div class="detail-field">
+            <span class="detail-label">Request Date</span>
+            <div class="detail-value">
+                {{ auth.request_date|date:"d M Y, h:i A" }}
+            </div>
+        </div>
+
+    </div>
+
+
+    {% if auth.status == 'Pending_Issuance' %}
+
+        <div class="authorization-notice authorization-pending">
+
+            <h4>Awaiting Physical Issuance</h4>
+
+            <p>
+                Your digital credits have been reserved.
+                Blood issuance is subject to medical
+                verification and physical stock availability.
+            </p>
+
+            <p>
+                This reference does not guarantee blood
+                availability or completed issuance.
+            </p>
+
+        </div>
+
+
+    {% elif auth.status == 'Issued' %}
+
+        <div class="authorization-notice authorization-success">
+
+            <h4>Issuance Completed</h4>
+
+            <p>
+                This redemption has been recorded as issued.
+                The associated credits have been redeemed.
+            </p>
+
+        </div>
+
+        <div class="detail-grid">
+
+            <div class="detail-field">
+
+                <span class="detail-label">
+                    Physical Issuance Confirmation
+                </span>
+
+                <div class="detail-value">
+
+                    {% if auth.physical_issuance_confirmed %}
+
+                        Confirmed
+
+                    {% else %}
+
+                        Confirmation not recorded
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="detail-field">
+
+                <span class="detail-label">Issued By</span>
+
+                <div class="detail-value">
+
+                    {{ auth.issued_by|default:"Not recorded" }}
+
+                </div>
+
+            </div>
+
+            <div class="detail-field">
+
+                <span class="detail-label">Issued Date</span>
+
+                <div class="detail-value">
+
+                    {{ auth.issued_date|date:"d M Y, h:i A"|default:"Not recorded" }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% if auth.medical_checks %}
+
+            <div class="authorization-remarks">
+
+                <h4>Medical Verification Details</h4>
+
+                <p>{{ auth.medical_checks|linebreaksbr }}</p>
+
+            </div>
+
+        {% endif %}
+
+
+    {% elif auth.status == 'Rejected' %}
+
+        <div class="authorization-notice authorization-danger">
+
+            <h4>Redemption Rejected</h4>
+
+            <p>
+                Reserved credits have been released
+                to the donor's available balance.
+            </p>
+
+        </div>
+
+        <div class="authorization-remarks">
+
+            <h4>Rejection Reason</h4>
+
+            <p>
+                {{ auth.rejection_reason|default:"Reason not recorded"|linebreaksbr }}
+            </p>
+
+        </div>
+
+
+    {% elif auth.status == 'Cancelled' %}
+
+        <div class="authorization-notice authorization-danger">
+
+            <h4>Redemption Cancelled</h4>
+
+            <p>
+                The redemption request has been cancelled.
+                Reserved credits have been released.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    {% if auth.status != 'Pending_Issuance' %}
+
+        <div class="authorization-audit">
+
+            <h4>Processing Audit</h4>
+
+            <div class="detail-grid">
+
+                <div class="detail-field">
+
+                    <span class="detail-label">
+                        Processed By
+                    </span>
+
+                    <div class="detail-value">
+
+                        {{ auth.processed_by|default:"Not recorded" }}
+
+                    </div>
+
+                </div>
+
+                <div class="detail-field">
+
+                    <span class="detail-label">
+                        Processed Date
+                    </span>
+
+                    <div class="detail-value">
+
+                        {{ auth.processed_date|date:"d M Y, h:i A"|default:"Not recorded" }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    <div class="authorization-footer">
+
+        System-generated redemption record.
+        Verify its current status through BloodNet.
+
+    </div>
+
+</section>
+
+{% endwith %}

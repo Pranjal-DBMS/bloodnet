@@ -1,0 +1,502 @@
+
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="landing-page">
+
+    <!-- Hero Section -->
+
+    <section class="landing-hero">
+
+        <div class="landing-hero-content">
+
+            <span class="landing-eyebrow">
+                CONNECTED CARE &middot; COMMUNITY RESPONSE
+            </span>
+
+            <h1>
+                Every drop counts.
+                <span>Every life matters.</span>
+            </h1>
+
+            <p class="landing-description">
+
+                Connecting blood donors, blood banks and
+                volunteers through a unified blood donation
+                and emergency response platform.
+
+            </p>
+
+            <div class="landing-actions">
+
+                {% if user.is_authenticated %}
+
+                    <a
+                        class="btn-primary"
+                        href="{% url 'dashboard' %}"
+                    >
+                        Open Dashboard &rarr;
+                    </a>
+
+                {% else %}
+
+                    <a
+                        class="btn-primary"
+                        href="#join-community"
+                    >
+                        Get Started &rarr;
+                    </a>
+
+                    <a
+                        class="landing-secondary-button"
+                        href="{% url 'login' %}"
+                    >
+                        Sign In
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <div class="landing-trust">
+
+                <span>&#10003; Role-based access</span>
+
+                <span>&#10003; Digital blood savings</span>
+
+                <span>&#10003; Verified donation records</span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Hero Illustration -->
+
+        <div class="landing-hero-visual" aria-hidden="true">
+
+            <div class="hero-visual-circle">
+
+                <svg
+                    viewBox="0 0 240 240"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+
+                    <circle
+                        cx="120"
+                        cy="120"
+                        r="105"
+                        fill="#ffe4e6"
+                    />
+
+                    <circle
+                        cx="120"
+                        cy="120"
+                        r="84"
+                        fill="#fecdd3"
+                    />
+
+                    <path
+                        d="M120 38 C105 66 66 105 66 140
+                           A54 54 0 0 0 174 140
+                           C174 105 135 66 120 38Z"
+                        fill="#be123c"
+                    />
+
+                    <path
+                        d="M108 122h24v18h18v24h-18v18h-24
+                           v-18H90v-24h18z"
+                        fill="#ffffff"
+                    />
+
+                </svg>
+
+            </div>
+
+            <div class="hero-floating-card hero-card-top">
+
+                <span class="hero-card-icon">&#9829;</span>
+
+                <div>
+                    <strong>Donate Blood</strong>
+                    <small>Support your community</small>
+                </div>
+
+            </div>
+
+            <div class="hero-floating-card hero-card-bottom">
+
+                <span class="hero-card-icon">+</span>
+
+                <div>
+                    <strong>Connected Care</strong>
+                    <small>Coordinate blood requests</small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Platform Highlights -->
+
+    <section class="landing-highlights">
+
+        <article>
+            <strong>8</strong>
+            <span>Blood Groups</span>
+        </article>
+
+        <article>
+            <strong>4</strong>
+            <span>Blood Components</span>
+        </article>
+
+        <article>
+            <strong>4</strong>
+            <span>User Roles</span>
+        </article>
+
+        <article>
+            <strong>1</strong>
+            <span>Connected Platform</span>
+        </article>
+
+    </section>
+
+
+    <!-- Registration Section -->
+
+    <section
+        class="landing-section"
+        id="join-community"
+    >
+
+        <div class="landing-section-heading">
+
+            <span class="landing-eyebrow">
+                GET INVOLVED
+            </span>
+
+            <h2>Join the BloodNet community</h2>
+
+            <p>
+                Choose your role and become part of
+                a connected blood donation network.
+            </p>
+
+        </div>
+
+        <div class="landing-role-grid">
+
+            <!-- Donor -->
+
+            <article class="landing-role-card">
+
+                <div class="landing-role-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 22s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12z"/>
+                    </svg>
+
+                </div>
+
+                <h3>Blood Donor</h3>
+
+                <p>
+                    Donate blood, maintain your donation history
+                    and manage digital blood credits.
+                </p>
+
+                <ul>
+                    <li>Donation records</li>
+                    <li>Digital blood savings</li>
+                    <li>Blood redemption requests</li>
+                    <li>Emergency blood requests</li>
+                </ul>
+
+                {% if not user.is_authenticated %}
+
+                    <a
+                        class="landing-role-button"
+                        href="{% url 'register' 'Donor' %}"
+                    >
+                        Register as Donor &rarr;
+                    </a>
+
+                {% endif %}
+
+            </article>
+
+
+            <!-- Blood Bank -->
+
+            <article class="landing-role-card">
+
+                <div class="landing-role-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <rect x="4" y="3" width="16" height="18" rx="2"/>
+                        <path d="M12 6v6M9 9h6M9 21v-5h6v5"/>
+                    </svg>
+
+                </div>
+
+                <h3>Blood Bank</h3>
+
+                <p>
+                    Manage blood inventory, verify donations
+                    and coordinate blood availability.
+                </p>
+
+                <ul>
+                    <li>Blood stock management</li>
+                    <li>Donation verification</li>
+                    <li>Emergency response</li>
+                    <li>Blood exchange requests</li>
+                </ul>
+
+                {% if not user.is_authenticated %}
+
+                    <a
+                        class="landing-role-button"
+                        href="{% url 'register' 'Blood_Bank' %}"
+                    >
+                        Register Blood Bank &rarr;
+                    </a>
+
+                {% endif %}
+
+            </article>
+
+
+            <!-- Volunteer -->
+
+            <article class="landing-role-card">
+
+                <div class="landing-role-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <circle cx="9" cy="7" r="3"/>
+                        <path d="M3 21v-3a6 6 0 0 1 12 0v3"/>
+                        <path d="M16 4a3 3 0 0 1 0 6M18 13a5 5 0 0 1 3 5v3"/>
+                    </svg>
+
+                </div>
+
+                <h3>Volunteer</h3>
+
+                <p>
+                    Support donation camps and participate
+                    in community blood donation activities.
+                </p>
+
+                <ul>
+                    <li>Discover donation camps</li>
+                    <li>Request participation</li>
+                    <li>Track participation history</li>
+                    <li>Receive camp notifications</li>
+                </ul>
+
+                {% if not user.is_authenticated %}
+
+                    <a
+                        class="landing-role-button"
+                        href="{% url 'register' 'Volunteer' %}"
+                    >
+                        Register as Volunteer &rarr;
+                    </a>
+
+                {% endif %}
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- Features Section -->
+
+    <section class="landing-section landing-features-section">
+
+        <div class="landing-section-heading">
+
+            <span class="landing-eyebrow">
+                ONE CONNECTED PLATFORM
+            </span>
+
+            <h2>How BloodNet helps</h2>
+
+            <p>
+                Tools designed to support coordinated blood
+                donation and emergency response.
+            </p>
+
+        </div>
+
+        <div class="landing-feature-grid">
+
+            <article class="landing-feature-card">
+
+                <span class="feature-number">01</span>
+
+                <h3>Emergency Response</h3>
+
+                <p>
+                    Submit urgent blood requests and coordinate
+                    with participating blood banks.
+                </p>
+
+            </article>
+
+            <article class="landing-feature-card">
+
+                <span class="feature-number">02</span>
+
+                <h3>Digital Blood Savings</h3>
+
+                <p>
+                    Earn credits from verified donations and
+                    request blood redemption when required.
+                </p>
+
+            </article>
+
+            <article class="landing-feature-card">
+
+                <span class="feature-number">03</span>
+
+                <h3>Nearby Blood Banks</h3>
+
+                <p>
+                    Discover participating blood banks using
+                    location and blood availability filters.
+                </p>
+
+            </article>
+
+            <article class="landing-feature-card">
+
+                <span class="feature-number">04</span>
+
+                <h3>Blood Exchange</h3>
+
+                <p>
+                    Coordinate blood inventory exchanges
+                    between approved blood banks.
+                </p>
+
+            </article>
+
+            <article class="landing-feature-card">
+
+                <span class="feature-number">05</span>
+
+                <h3>Donation Camps</h3>
+
+                <p>
+                    Discover upcoming camps and participate
+                    in community donation activities.
+                </p>
+
+            </article>
+
+            <article class="landing-feature-card">
+
+                <span class="feature-number">06</span>
+
+                <h3>Notifications</h3>
+
+                <p>
+                    Receive updates about donations,
+                    requests, approvals and participation.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- Administrator Access -->
+
+    {% if not user.is_authenticated %}
+
+        <section class="landing-admin-section">
+
+            <div>
+
+                <span class="landing-eyebrow">
+                    AUTHORIZED PERSONNEL
+                </span>
+
+                <h2>Administrator Workspace</h2>
+
+                <p>
+                    Manage platform operations, approvals,
+                    reports and system-wide analytics.
+                </p>
+
+            </div>
+
+            <a
+                class="landing-secondary-button"
+                href="{% url 'login' %}?portal=admin"
+            >
+                Admin Sign In &rarr;
+            </a>
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- Medical Disclaimer -->
+
+    <section class="landing-disclaimer">
+
+        <strong>Important information</strong>
+
+        <p>
+            BloodNet is an academic demonstration platform.
+            Blood availability is subject to verification.
+            Physical blood issuance requires medical checks
+            and authorization by qualified healthcare personnel.
+            This platform is not a substitute for emergency
+            medical services.
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}

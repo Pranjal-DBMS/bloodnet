@@ -1,0 +1,23 @@
+.env
+.venv/
+__pycache__/
+private_media/
+staticfiles/
+
+.ruff_cache/
+*.py[cod]
+.coverage
+.pytest_cache/
+
+# Local credentials, database files and uploads
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite3
+*.sqlite3-*
+*.log
+media/
+.venv*/
+.vscode/
+.idea/

@@ -1,0 +1,42 @@
+.geo-panel {
+    margin: 1rem 0;
+    padding: 1.25rem;
+    border: 1px solid #d5e4e6;
+    border-radius: 16px;
+    background: #f5fbfa;
+    color: #183344;
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+}
+.geo-panel h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
+.geo-panel p, .geo-panel small { display: block; margin: .6rem 0; line-height: 1.55; }
+.geo-actions { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; }
+.geo-panel a, .nearby-bank-card a[target] { color: #006860; font-weight: 600; }
+.geo-panel a[hidden] { display: none; }
+.geo-panel button {
+    background: #08675e;
+    color: white;
+    border-radius: 10px;
+    padding: .7rem 1rem;
+    cursor: pointer;
+    border: 1px solid #08675e;
+    font: inherit;
+    font-weight: 600;
+    width: auto;
+}
+.geo-panel button:hover { background: #064b45; }
+#address-options button, #public-results a {
+    display: block;
+    text-align: left;
+    padding: .8rem;
+    width: 100%;
+    white-space: normal;
+    margin-top: .5rem;
+    color: #075d56;
+    border: 1px solid #b8d9d4;
+    background: white;
+    border-radius: 8px;
+}
+#address-options button:hover, #public-results a:hover { background: #e4f6f2; }
+#live-results .nearby-bank-card { min-width: 0; overflow-wrap: anywhere; }
+#live-results .nearby-distance { font-variant-numeric: tabular-nums; }

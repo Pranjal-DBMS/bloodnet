@@ -1,0 +1,570 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="page-head records-page-head">
+    <nav class="records-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'dashboard' %}">Dashboard</a> / <a href="{% url 'listing' k %}">{{ title }}</a> / <span aria-current="page">Details</span></nav>
+
+    <a
+        href="{% url 'listing' k %}"
+        class="detail-back-link"
+    >
+        &larr; Back to {{ title }}
+    </a>
+
+    {% if role == 'Admin' and k == 'donors' %}
+        <a class="detail-back-link" href="{% url 'listing' 'donations' %}?donor={{ record_id }}">Donation history &rarr;</a>
+    {% elif role == 'Admin' and k == 'camps' %}
+        <a class="detail-back-link" href="{% url 'listing' 'donations' %}?camp={{ record_id }}">Camp donations &rarr;</a>
+    {% endif %}
+    <small>MANAGEMENT / RECORD DETAILS</small>
+
+    <div class="detail-heading">
+
+        {% if can_edit_camp %}
+
+            <div class="camp-edit-toolbar">
+
+                <a
+                    href="{% url 'edit_camp' record_id %}"
+                    class="camp-edit-button"
+                >
+                    Edit Camp
+                </a>
+
+            </div>
+
+        {% endif %}
+
+        <div>
+
+            <h1>{{ title }} Details</h1>
+
+            <p>Record #{{ record_id }}</p>
+
+        </div>
+
+        {% if record_status %}
+
+            <span class="detail-status {{ status_class }}">
+
+                {{ record_status }}
+
+            </span>
+
+        {% endif %}
+
+    </div>
+
+</div>
+{% if k == 'redemptions' and redemption_authorization %}
+
+    {% include 'core/redemption_authorization.html' %}
+
+{% endif %}
+
+<section class="panel detail-panel">
+
+    <div class="detail-section-heading">
+
+        <h3>Record Information</h3>
+
+        <p>
+            View detailed information about this record.
+        </p>
+
+    </div>
+
+    <div class="detail-grid">
+
+        {% for field in detail_fields %}
+
+            <div class="detail-field">
+
+                <span class="detail-label">
+
+                    {{ field.label }}
+
+                </span>
+
+                <div class="detail-value">
+
+                    {{ field.value }}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+{% if has_receipt %}
+
+<section class="panel detail-panel">
+
+    <h3>Donation Receipt</h3>
+
+    <p>
+        Download the uploaded donation receipt.
+    </p>
+
+    <a
+        href="{% url 'receipt' record_id %}"
+        class="btn-primary"
+    >
+        Download Receipt
+    </a>
+
+</section>
+
+{% endif %}
+
+
+{% if k == 'donations' and show_stock_processing %}
+
+<section class="panel detail-panel">
+
+    <div class="detail-section-heading">
+
+        <h3>Physical Blood Stock Processing</h3>
+
+        <p>
+            Track eligible blood units added
+            to physical inventory.
+        </p>
+
+    </div>
+
+    {% if stock_processed %}
+
+        <span class="detail-status status-success">
+
+            Stock Processed
+
+        </span>
+
+        <p>
+            Eligible blood components have been
+            recorded in physical inventory.
+        </p>
+
+    {% elif can_process_stock %}
+
+        <span class="detail-status status-pending">
+
+            Awaiting Stock Processing
+
+        </span>
+
+        <p>
+            Record medically cleared blood components
+            after screening and processing.
+        </p>
+
+        <a
+            href="{% url 'process_donation_stock' record_id %}"
+            class="stock-process-button"
+        >
+            Process Blood Stock
+        </a>
+
+    {% else %}
+
+        <span class="detail-status status-pending">
+
+            Not Processed
+
+        </span>
+
+        <p>
+            Stock processing requires a verified donation
+            and an authorized Blood Bank.
+        </p>
+
+    {% endif %}
+
+
+    {% if processed_stock_transactions %}
+
+        <h4>Processed Component History</h4>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Blood Group</th>
+                        <th>Component</th>
+                        <th>Units Added</th>
+                        <th>Transaction Date</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in processed_stock_transactions %}
+
+                        <tr>
+
+                            <td>
+                                {{ item.blood_stock.blood_group }}
+                            </td>
+
+                            <td>
+                                {{ item.blood_stock.get_blood_component_display }}
+                            </td>
+
+                            <td>
+                                +{{ item.units }}
+                            </td>
+
+                            <td>
+                                {{ item.transaction_date|date:"d M Y, h:i A" }}
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endif %}
+
+
+{% if record_actions %}
+
+<section class="panel detail-panel">
+
+    <h3>Available Actions</h3>
+
+    <p>
+        Actions available according to your role
+        and the current record status.
+    </p>
+
+    <div class="detail-actions">
+
+        {% for action in record_actions %}
+
+            <form
+                method="post"
+                action="{% url 'act' k record_id %}"
+                class="detail-action-form"
+                data-record-action="{{ action }}"
+            >
+
+                {% csrf_token %}
+                <h4 class="record-action-title">{% if action == 'Decline' %}Unable to supply?{% elif action == 'Accepted' %}Confirm availability{% else %}{{ action }}{% endif %}</h4>
+                {% if action == 'Decline' %}<p>Other eligible banks can still respond. If every bank declines, the requester will be notified.</p>{% endif %}
+
+                <input
+                    type="hidden"
+                    name="action"
+                    value="{{ action }}"
+                >
+
+                {% if k == 'redemptions' and action == 'Issued' %}
+
+                    <div class="redemption-action-fields">
+
+                        <label>Medical Verification Details</label>
+
+                        <textarea
+                            name="checks"
+                            rows="3"
+                            minlength="10"
+                            maxlength="2000"
+                            placeholder="Record medical checks and issuance details..."
+                            required
+                        ></textarea>
+
+                        <label class="issuance-confirmation">
+
+                            <input
+                                type="checkbox"
+                                name="physical_issuance_confirmed"
+                                value="yes"
+                                required
+                            >
+
+                            <span>
+                                I confirm that the required medical checks
+                                have been completed and the blood has been
+                                physically issued to the recipient.
+                            </span>
+
+                        </label>
+
+                        <p class="issuance-warning">
+                            Confirming issuance will permanently deduct
+                            the required physical blood stock and redeem
+                            the reserved digital credits.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+                {% if k == 'donations' and action == 'Reject' %}
+
+                    <textarea
+                        name="rejection_reason"
+                        placeholder="Enter rejection reason"
+                        minlength="5"
+                        maxlength="1000"
+                        required
+                        rows="2"
+                    ></textarea>
+
+                {% endif %}
+
+
+                {% if k == 'redemptions' and action == 'Rejected' %}
+
+                    <div class="redemption-action-fields">
+
+                        <label>Rejection Reason</label>
+
+                        <textarea
+                            name="rejection_reason"
+                            rows="3"
+                            minlength="5"
+                            maxlength="1000"
+                            placeholder="Enter the reason for rejecting this redemption..."
+                            required
+                        ></textarea>
+
+                        <p class="redemption-help">
+                            Reserved credits will be returned to the
+                            donor's available balance. Physical blood
+                            stock will remain unchanged.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if k == 'emergencies' and action == 'Fulfilled' %}
+
+<div class="redemption-action-fields">
+
+<label class="form-label">
+Fulfilment remarks
+</label>
+
+<textarea
+name="fulfilment_remarks"
+class="form-control"
+rows="3"
+minlength="10"
+maxlength="2000"
+placeholder="Enter physical blood issuance details"
+required
+></textarea>
+
+<label class="issuance-confirmation">
+
+<input
+type="checkbox"
+name="physical_fulfilment_confirmed"
+value="yes"
+required
+>
+
+<span>
+I confirm that the required blood units
+have been physically issued.
+</span>
+
+</label>
+
+<div class="issuance-warning">
+
+Confirming fulfilment will deduct the
+required units from blood stock.
+
+</div>
+
+</div>
+
+{% endif %}
+
+
+{% if k == 'emergencies' and action == 'Rejected' %}
+
+<div class="redemption-action-fields">
+
+<label class="form-label">
+Rejection reason
+</label>
+
+<textarea
+name="rejection_reason"
+class="form-control"
+rows="3"
+minlength="5"
+maxlength="1000"
+placeholder="Explain why the request cannot be fulfilled"
+required
+></textarea>
+
+</div>
+
+{% endif %}
+
+
+
+
+{% if k == 'exchanges' and action == 'Confirm' %}
+
+                    <div class="redemption-action-fields">
+
+                        <label class="issuance-confirmation">
+
+                            <input
+                                type="checkbox"
+                                name="physical_exchange_confirmed"
+                                value="yes"
+                                required
+                            >
+
+                            <span>
+                                I confirm that the physical blood exchange
+                                has been completed from our bank's side.
+                            </span>
+
+                        </label>
+
+                        <div class="issuance-warning">
+
+                            Stock will be updated only after both
+                            blood banks confirm the physical exchange.
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if k == 'exchanges' and action == 'Rejected' %}
+
+                    <div class="redemption-action-fields">
+
+                        <label class="form-label">
+                            Rejection reason
+                        </label>
+
+                        <textarea
+                            name="rejection_reason"
+                            class="form-control"
+                            rows="3"
+                            minlength="5"
+                            maxlength="1000"
+                            placeholder="Enter exchange rejection reason"
+                            required
+                        ></textarea>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if k == 'exchanges' and action == 'Cancelled' %}
+
+                    <div class="redemption-action-fields">
+
+                        <label class="form-label">
+                            Cancellation reason
+                        </label>
+
+                        <textarea
+                            name="cancellation_reason"
+                            class="form-control"
+                            rows="3"
+                            minlength="5"
+                            maxlength="1000"
+                            placeholder="Enter exchange cancellation reason"
+                            required
+                        ></textarea>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if k == 'collaborations' or k == 'participations' %}
+
+                    {% if action == 'Reject' %}
+
+                        <div class="redemption-action-fields">
+
+                            <label class="form-label">
+                                Rejection reason
+                            </label>
+
+                            <textarea
+                                name="rejection_reason"
+                                class="form-control"
+                                rows="3"
+                                minlength="5"
+                                maxlength="1000"
+                                placeholder="Enter rejection reason"
+                                required
+                            ></textarea>
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if action == 'Participated' %}
+
+                        <div class="issuance-warning">
+
+                            Mark as participated only after
+                            verifying actual camp attendance.
+
+                        </div>
+
+                    {% endif %}
+
+                {% endif %}
+
+                <button
+                    type="submit"
+                    {% if action == 'Decline' or action == 'Reject' or action == 'Rejected' or action == 'Cancel' or action == 'Cancelled' %}
+                        class="detail-danger-button"
+                    {% endif %}
+                >
+
+                    {% if action == 'Decline' %}Decline for my bank{% elif action == 'Accepted' %}Accept request{% else %}{{ action }}{% endif %}
+
+                </button>
+
+            </form>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

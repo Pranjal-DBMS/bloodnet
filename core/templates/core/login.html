@@ -1,0 +1,291 @@
+
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="auth-page">
+
+    <a
+        class="back-link"
+        href="{% url 'home' %}"
+    >
+        &larr; Back to Home
+    </a>
+
+    <section class="auth-layout">
+
+        <!-- Information Panel -->
+
+        <div class="auth-information">
+
+            <span class="auth-brand-icon">
+                &#9829;
+            </span>
+
+            <span class="auth-eyebrow">
+                BLOODNET WORKSPACE
+            </span>
+
+            {% if request.GET.portal == 'admin' %}
+
+                <h1>Administrator Access</h1>
+
+                <p>
+                    Monitor platform operations, manage approvals
+                    and access system-wide reports.
+                </p>
+
+                <div class="auth-benefits">
+
+                    <span>&#10003; Platform management</span>
+
+                    <span>&#10003; System analytics</span>
+
+                    <span>&#10003; Approval workflows</span>
+
+                    <span>&#10003; Authorized access</span>
+
+                </div>
+
+            {% else %}
+
+                <h1>
+                    Together, we can make a difference.
+                </h1>
+
+                <p>
+                    Access your BloodNet workspace and stay
+                    connected with the blood donation community.
+                </p>
+
+                <div class="auth-benefits">
+
+                    <span>&#10003; Donation management</span>
+
+                    <span>&#10003; Blood savings</span>
+
+                    <span>&#10003; Emergency coordination</span>
+
+                    <span>&#10003; Community participation</span>
+
+                </div>
+
+            {% endif %}
+
+            <small class="auth-information-footer">
+                Connect. Donate. Save.
+            </small>
+
+        </div>
+
+
+        <!-- Login Form -->
+
+        <div class="auth-form-container">
+
+            <div class="auth-form-heading">
+
+                {% if request.GET.portal == 'admin' %}
+
+                    <span class="landing-eyebrow">
+                        ADMINISTRATOR PORTAL
+                    </span>
+
+                    <h2>Admin Sign In</h2>
+
+                    <p>
+                        Enter your administrator account credentials.
+                    </p>
+
+                {% else %}
+
+                    <span class="landing-eyebrow">
+                        WELCOME BACK
+                    </span>
+
+                    <h2>Sign in to BloodNet</h2>
+
+                    <p>
+                        Enter your account credentials to continue.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <form method="post"
+                action="{% url 'login' %}{% if request.GET.portal == 'admin' %}?portal=admin{% endif %}">
+
+                {% csrf_token %}
+
+                {% if next %}
+
+                    <input
+                        type="hidden"
+                        name="next"
+                        value="{{ next }}"
+                    >
+
+                {% endif %}
+
+
+                {% if form.non_field_errors %}
+
+                    <div
+                        class="auth-error-summary"
+                        role="alert"
+                    >
+
+                        {% for error in form.non_field_errors %}
+
+                            <p>{{ error }}</p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+
+                {% for field in form %}
+
+                    <div class="auth-field">
+
+                        <label for="{{ field.id_for_label }}">
+
+                            {% if field.name == 'username' %}
+                                Email address
+                            {% else %}
+                                {{ field.label }}
+                            {% endif %}
+
+                        </label>
+
+                        {% if field.name == 'password' %}
+
+                            <div class="password-field-wrapper">
+
+                                {{ field }}
+
+                                <button
+                                    type="button"
+                                    class="password-toggle"
+                                    data-password-target="{{ field.id_for_label }}"
+                                    aria-label="Show password"
+                                    aria-pressed="false"
+                                >
+                                    Show
+                                </button>
+
+                            </div>
+
+                        {% else %}
+
+                            {{ field }}
+
+                        {% endif %}
+
+
+                        {% if field.help_text %}
+
+                            <small class="auth-field-help">
+                                {{ field.help_text }}
+                            </small>
+
+                        {% endif %}
+
+
+                        {% for error in field.errors %}
+
+                            <small
+                                class="auth-field-error"
+                                role="alert"
+                            >
+                                {{ error }}
+                            </small>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+
+                <div class="auth-bottom-links">
+                    <a href="{% url 'password_reset' %}">Forgot password?</a>
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn-primary auth-submit"
+                >
+
+                    {% if request.GET.portal == 'admin' %}
+                        Admin Sign In
+                    {% else %}
+                        Sign In
+                    {% endif %}
+
+                    &rarr;
+
+                </button>
+
+            </form>
+
+
+            <div class="auth-divider">
+
+                <span>ACCOUNT ACCESS</span>
+
+            </div>
+
+
+            {% if request.GET.portal == 'admin' %}
+
+                <div class="auth-bottom-links">
+
+                    <p>
+                        Administrator accounts are not available
+                        through public registration.
+                    </p>
+
+                    <a href="{% url 'login' %}">
+                        &larr; Return to normal Sign In
+                    </a>
+
+                </div>
+
+            {% else %}
+
+                <div class="auth-bottom-links">
+
+                    <p>New to BloodNet?</p>
+
+                    <a href="{% url 'home' %}#join-community">
+                        Create an account &rarr;
+                    </a>
+
+                    <a
+                        class="auth-admin-link"
+                        href="{% url 'login' %}?portal=admin"
+                    >
+                        Administrator Sign In
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <p class="auth-footer-note">
+
+        BloodNet &middot; Academic demonstration platform
+
+    </p>
+
+</div>
+
+{% endblock %}

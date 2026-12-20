@@ -1,0 +1,88 @@
+{% if stock_summary %}
+
+<section class="stock-overview">
+
+    <div class="stock-overview-heading">
+
+        <div>
+
+            <h3>Blood Stock Overview</h3>
+
+            <p>
+                Low-stock threshold:
+                {{ stock_threshold }} units
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="stock-summary-grid">
+
+        <a
+            href="{% url 'listing' 'stock' %}"
+            class="stock-summary-card"
+        >
+
+            <small>Total Stock Records</small>
+
+            <h2>{{ stock_summary.total_records }}</h2>
+
+            <span>View all records</span>
+
+        </a>
+
+        <div class="stock-summary-card">
+
+            <small>Total Available Units</small>
+
+            <h2>{{ stock_summary.total_units }}</h2>
+
+            <span>Combined inventory</span>
+
+        </div>
+
+        <a
+            href="{% url 'listing' 'stock' %}?stock_status=sufficient"
+            class="stock-summary-card summary-sufficient"
+        >
+
+            <small>Sufficient Stock</small>
+
+            <h2>{{ stock_summary.sufficient }}</h2>
+
+            <span>View sufficient stock</span>
+
+        </a>
+
+        <a
+            href="{% url 'listing' 'stock' %}?stock_status=low"
+            class="stock-summary-card summary-low"
+        >
+
+            <small>Low Stock</small>
+
+            <h2>{{ stock_summary.low }}</h2>
+
+            <span>Replenishment required</span>
+
+        </a>
+
+        <a
+            href="{% url 'listing' 'stock' %}?stock_status=out_of_stock"
+            class="stock-summary-card summary-out"
+        >
+
+            <small>Out of Stock</small>
+
+            <h2>{{ stock_summary.out_of_stock }}</h2>
+
+            <span>Immediate attention</span>
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endif %}

@@ -1,0 +1,460 @@
+
+<section class="admin-analytics">
+
+    <div class="analytics-heading">
+        <div>
+            <small>SYSTEM MONITORING</small>
+            <h2>Admin Analytics</h2>
+            <p>System-wide statistics and operational reports.</p>
+        </div>
+
+        <span class="analytics-tag">
+            Live database summary
+        </span>
+    </div>
+
+    <!-- KPI Cards -->
+
+    <div class="analytics-kpis">
+
+        {% for item in analytics.kpis %}
+
+            <article class="analytics-kpi">
+
+                <small>{{ item.label }}</small>
+
+                <strong>{{ item.value }}</strong>
+
+                <a href="{% url 'listing' item.module %}">
+                    View records &rarr;
+                </a>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Inventory Report -->
+
+    <section class="analytics-panel">
+
+        <h3>Blood Inventory Report</h3>
+
+        <p>
+            Available units across active and approved blood banks.
+        </p>
+
+        <div class="analytics-chart analytics-chart-wide">
+
+            <canvas id="inventoryChart"
+                    role="img"
+                    aria-label="Blood inventory by group and component">
+            </canvas>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle analytics-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Blood Group</th>
+                        <th>Whole Blood</th>
+                        <th>RBC</th>
+                        <th>Plasma</th>
+                        <th>Platelets</th>
+                        <th>Total Units</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for row in analytics.inventory_table %}
+
+                        <tr>
+
+                            <th>{{ row.blood_group }}</th>
+
+                            <td>{{ row.whole_blood }}</td>
+
+                            <td>{{ row.rbc }}</td>
+
+                            <td>{{ row.plasma }}</td>
+
+                            <td>{{ row.platelets }}</td>
+
+                            <td>
+                                <strong>{{ row.total }}</strong>
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+                <tfoot>
+
+                    <tr>
+
+                        <th colspan="5">Total Available Units</th>
+
+                        <th>{{ analytics.total_stock_units }}</th>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- Monthly Trends -->
+
+    <section class="analytics-panel">
+
+        <h3>Monthly Activity Trends</h3>
+
+        <p>
+            Verified donations by donation date and emergency
+            requests by request date over the last six calendar months.
+        </p>
+
+        <div class="analytics-chart analytics-chart-wide">
+
+            <canvas id="monthlyChart"
+                    role="img"
+                    aria-label="Monthly donation and emergency trends">
+            </canvas>
+
+        </div>
+
+    </section>
+
+
+    <!-- Workflow Charts -->
+
+    <div class="analytics-grid">
+
+        <section class="analytics-panel">
+
+            <h3>Donation Verification</h3>
+
+            <div class="analytics-chart">
+                <canvas id="donationChart"
+                        role="img"
+                        aria-label="Donation verification statuses">
+                </canvas>
+            </div>
+
+            <div class="analytics-status-list">
+
+                {% for label, value in analytics.donations.items %}
+
+                    <div>
+                        <span>{{ label }}</span>
+                        <strong>{{ value }}</strong>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="analytics-panel">
+
+            <h3>Emergency Requests</h3>
+
+            <div class="analytics-chart">
+                <canvas id="emergencyChart"
+                        role="img"
+                        aria-label="Emergency request statuses">
+                </canvas>
+            </div>
+
+            <div class="analytics-status-list">
+
+                {% for label, value in analytics.emergencies.items %}
+
+                    <div>
+                        <span>{{ label }}</span>
+                        <strong>{{ value }}</strong>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="analytics-panel">
+
+            <h3>Blood Savings</h3>
+
+            <div class="analytics-chart">
+                <canvas id="savingsChart"
+                        role="img"
+                        aria-label="Blood credit distribution">
+                </canvas>
+            </div>
+
+            <div class="analytics-status-list">
+
+                <div>
+                    <span>Total Accounts</span>
+                    <strong>{{ analytics.savings.total_accounts }}</strong>
+                </div>
+
+                <div>
+                    <span>Allocated Credits</span>
+                    <strong>{{ analytics.savings.total_credits }}</strong>
+                </div>
+
+                <div>
+                    <span>Available Credits</span>
+                    <strong>{{ analytics.savings.available_credits }}</strong>
+                </div>
+
+                <div>
+                    <span>Reserved Credits</span>
+                    <strong>{{ analytics.savings.reserved_credits }}</strong>
+                </div>
+
+                <div>
+                    <span>Redeemed Credits</span>
+                    <strong>{{ analytics.savings.redeemed_credits }}</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="analytics-panel">
+
+            <h3>Blood Redemptions</h3>
+
+            <div class="analytics-chart">
+                <canvas id="redemptionChart"
+                        role="img"
+                        aria-label="Blood redemption statuses">
+                </canvas>
+            </div>
+
+            <div class="analytics-status-list">
+
+                {% for label, value in analytics.redemptions.items %}
+
+                    <div>
+                        <span>{{ label|slugify|cut:"-" }}</span>
+                        <strong>{{ value }}</strong>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="analytics-panel">
+
+            <h3>Blood Bank Exchanges</h3>
+
+            <div class="analytics-chart">
+                <canvas id="exchangeChart"
+                        role="img"
+                        aria-label="Blood exchange statuses">
+                </canvas>
+            </div>
+
+            <div class="analytics-status-list">
+
+                {% for label, value in analytics.exchanges.items %}
+
+                    <div>
+                        <span>{{ label|cut:"_" }}</span>
+                        <strong>{{ value }}</strong>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="analytics-panel">
+
+            <h3>Donation Processing</h3>
+
+            <div class="analytics-status-list">
+
+                <div>
+                    <span>Verified Donated Units</span>
+                    <strong>
+                        {{ analytics.donation_summary.total_donated_units }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Stock Processed Donations</span>
+                    <strong>
+                        {{ analytics.donation_summary.processed_count }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Awaiting Stock Processing</span>
+                    <strong>
+                        {{ analytics.donation_summary.awaiting_processing_count }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <p class="analytics-note">
+                Verified donation units and processed physical inventory
+                are maintained separately.
+            </p>
+
+        </section>
+
+    </div>
+
+
+    <!-- Additional Reports -->
+
+    <div class="analytics-grid">
+
+        <section class="analytics-panel">
+
+            <h3>User Statistics</h3>
+
+            <div class="analytics-status-list">
+
+                <div>
+                    <span>Total Users</span>
+                    <strong>{{ analytics.users.total_users }}</strong>
+                </div>
+
+                <div>
+                    <span>Active Users</span>
+                    <strong>{{ analytics.users.active_users }}</strong>
+                </div>
+
+                <div>
+                    <span>Inactive Users</span>
+                    <strong>{{ analytics.users.inactive_users }}</strong>
+                </div>
+
+                <div>
+                    <span>Active Donors</span>
+                    <strong>{{ analytics.donors.active }}</strong>
+                </div>
+
+                <div>
+                    <span>Active Volunteers</span>
+                    <strong>{{ analytics.volunteers.active }}</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="analytics-panel">
+
+            <h3>Blood Bank Verification</h3>
+
+            <div class="analytics-status-list">
+
+                {% for label, value in analytics.banks.items %}
+
+                    <div>
+                        <span>{{ label }}</span>
+                        <strong>{{ value }}</strong>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="analytics-panel">
+
+            <h3>Donation Camps</h3>
+
+            <div class="analytics-status-list">
+
+                {% for label, value in analytics.camps.items %}
+
+                    <div>
+                        <span>{{ label }}</span>
+                        <strong>{{ value }}</strong>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="analytics-panel">
+
+            <h3>Blood Bank Collaborations</h3>
+
+            <div class="analytics-status-list">
+
+                {% for label, value in analytics.collaborations.items %}
+
+                    <div>
+                        <span>{{ label }}</span>
+                        <strong>{{ value }}</strong>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="analytics-panel">
+
+            <h3>Volunteer Participation</h3>
+
+            <div class="analytics-status-list">
+
+                {% for label, value in analytics.participations.items %}
+
+                    <div>
+                        <span>{{ label }}</span>
+                        <strong>{{ value }}</strong>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+    {{ analytics.charts|json_script:"admin-analytics-data" }}
+
+</section>

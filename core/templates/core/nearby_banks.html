@@ -1,0 +1,284 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="page-head">
+
+    <small>BLOOD BANK DISCOVERY</small>
+
+    <h1>Find Nearby Blood Banks</h1>
+
+    <p>
+        Search approved blood banks with
+        matching blood availability.
+    </p>
+
+</div>
+
+<section class="nearby-search-panel">
+    <div hidden id="search-token">{% csrf_token %}</div>
+
+    <form
+        method="get"
+        action="{% url 'nearby_blood_banks' %}"
+        id="nearby-search-form"
+    >
+
+        {{ form.non_field_errors }}
+
+        <p>Leave both blood filters blank and units at 1 to list all approved banks.
+            Choose a group or component to check reported stock.</p>
+        <div class="nearby-filter-grid">
+
+            {% for field in form.visible_fields %}
+
+                <div class="nearby-field">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {{ field.errors }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% for field in form.hidden_fields %}
+
+            {{ field }}
+
+            {{ field.errors }}
+
+        {% endfor %}
+
+        <div class="nearby-location-controls">
+
+            <button
+                type="button"
+                id="detect-nearby-location"
+            >
+                Use my location
+            </button>
+
+            <button
+                type="button"
+                id="clear-nearby-location"
+            >
+                Clear location
+            </button>
+
+        </div>
+
+        <p
+            id="nearby-location-status"
+            role="status"
+            aria-live="polite"
+        >
+
+            {% if location_used %}
+
+                Location applied.
+                Results sorted by distance.
+
+            {% else %}
+
+                Use your location or search by city.
+
+            {% endif %}
+
+        </p>
+
+        <div class="nearby-search-actions">
+
+            <button type="submit">
+
+                Search Blood Banks
+
+            </button>
+
+            <a href="{% url 'nearby_blood_banks' %}">
+
+                Reset Search
+
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<section class="geo-panel">
+    <h3>Other banks near you</h3>
+    <p>Search public map listings within 10 km. These are separate from BloodNet.
+       Stock and operating hours are unverified. Call before travelling.</p>
+    <div class="geo-actions">
+        <button type="button" id="public-banks">Search OpenStreetMap</button>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=blood+banks+near+me"
+           id="maps-search" target="_blank" rel="noopener noreferrer">Search Google Maps ↗</a>
+    </div>
+    <small>Map searches share your approximate location with the selected provider.
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
+    </small>
+    <div id="public-results" aria-live="polite"></div>
+</section>
+<div id="live-results" aria-live="polite">
+{% if searched %}
+
+    <div class="nearby-result-heading">
+
+        <h3>
+
+            {{ total_records }} matching BloodNet bank{{ total_records|pluralize }}{% if radius %} within {{ radius }} km{% endif %}
+
+        </h3>
+
+        {% if location_used %}
+
+            <p>Nearest blood banks first.</p>
+
+        {% else %}
+
+            <p>Sorted by bank name.</p>
+
+        {% endif %}
+
+    </div>
+
+    <div class="nearby-result-grid">
+
+        {% for item in page_obj %}
+
+            <article class="nearby-bank-card">
+
+                <div class="nearby-bank-heading">
+
+                    <h3>{{ item.bank_name }}</h3>
+
+                    <span class="nearby-verified">
+
+                        Verified
+
+                    </span>
+
+                </div>
+
+                <p>
+
+                    {{ item.address }}
+
+                </p>
+
+                <p>
+
+                    {{ item.city }}, {{ item.state }}
+
+                </p>
+
+                {% for stock in item.stocks %}
+                    <div class="nearby-blood-info">
+                        <span class="nearby-blood-group">{{ stock.blood_group }}</span>
+                        {{ stock.get_blood_component_display }} · {{ stock.available_units }} units
+                    </div>
+                {% empty %}
+                    <p>Stock not filtered. Contact the bank to confirm.</p>
+                {% endfor %}
+                <a target="_blank" rel="noopener noreferrer"
+                   href="https://www.google.com/maps/dir/?api=1&amp;destination={{ item.destination|urlencode }}">Directions ↗</a>
+
+                {% if item.distance != None %}
+
+                    <p class="nearby-distance">
+
+                        {{ item.distance|floatformat:2 }}
+                        km away
+
+                    </p>
+
+                {% else %}
+
+                    <p>Distance unavailable</p>
+
+                {% endif %}
+
+                <a
+                    href="{% url 'detail' 'banks' item.bank_id %}"
+                    class="view-details-button"
+                >
+
+                    View Bank Details
+
+                </a>
+
+            </article>
+
+        {% empty %}
+
+            <div class="records-empty">
+
+                <h4>No matching blood banks found</h4>
+
+                <p>
+
+                    Try another city or adjust
+                    your blood requirements.
+
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+        <nav class="records-pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a href="?{{ pagination_query }}&amp;page={{ page_obj.previous_page_number }}">
+
+                    Previous
+
+                </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+                <a href="?{{ pagination_query }}&amp;page={{ page_obj.next_page_number }}">
+
+                    Next
+
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    {% endif %}
+
+    <p class="nearby-disclaimer">
+
+        Distances are approximate straight-line
+        distances. Contact the blood bank to confirm
+        current availability before travelling.
+
+    </p>
+
+{% endif %}
+
+</div>
+{% endblock %}

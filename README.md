@@ -1,0 +1,82 @@
+# BloodNet - Academic emergency response system
+
+Django 5.2 / PostgreSQL / HTML / Bootstrap / HTMX.
+
+## Windows PowerShell setup
+1. Install Python 3.12 or 3.13 and PostgreSQL. In pgAdmin create a database named `bloodnet` (or run `CREATE DATABASE bloodnet;` in psql).
+2. Open this extracted folder in VS Code. In PowerShell:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+3. Edit `.env`: paste the generated secret into SECRET_KEY, set DB_PASSWORD to your PostgreSQL password, and confirm database settings. Keep DEBUG=1 for local use only.
+
+```powershell
+python manage.py migrate
+python manage.py check
+python manage.py test
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000/. Sign in with your superuser email and password. For fictional demo accounts, optionally run (choose your own strong password):
+
+```powershell
+$env:DEMO_PASSWORD = 'replace-with-your-own-long-password'
+python manage.py seed_demo
+Remove-Item Env:DEMO_PASSWORD
+```
+
+Demo emails: admin@example.invalid, bank1@example.invalid, bank2@example.invalid, donor@example.invalid, volunteer@example.invalid. Never use demo data in production. Seed stock is fictional.
+
+## SMTP
+Set SMTP_HOST=smtp.gmail.com, SMTP_PORT=587, SMTP_USER=your Gmail address, SMTP_PASSWORD=your Gmail app password. Without SMTP_HOST, emails are printed to the terminal. Never commit .env. Bootstrap and HTMX use CDN assets and require internet access.
+
+## Workflow checks
+Register donor and bank; approve bank as admin; add stock; submit receipt as donor and verify as bank; check account credits; request redemption and record physical issuance checks; create emergency request in bank city, accept and fulfil; create exchange between two banks and confirm both sides; create camp as admin and approve collaboration/participation. Test with distinct browser sessions.
+
+## Inventory and request handling
+
+- Adjust stock records signed changes. Removing units requires a reason. Use the issuance and exchange workflows for physical transfers.
+- Redemption and exchange forms filter the bank list using stock at page load. The server checks inventory again. Authorization does not guarantee supply or grant medical clearance.
+- Declining a pending emergency removes it from that bank's queue. If all active approved banks in the city decline, the requester receives a rejection notification. Only the assigned bank can see an optional callback number while the request is accepted. The requester can review their own number.
+- Admins can open donation history from donor and camp details. Use the direction filter to separate incoming and outgoing exchanges.
+- For expiry independent of page visits, schedule python manage.py expire_emergencies using the project environment.
+
+## Verification scope
+
+Run python manage.py test against a separate test database. Verify SMTP delivery, browser geolocation permissions, concurrent requests and physical issuance procedures before any operational use. This academic application does not certify medical eligibility or regulatory compliance.
+
+### Repeatable workflow checks
+
+Run `python manage.py test core.test_concurrency` with PostgreSQL to exercise simultaneous stock deductions, verification, reservation and emergency acceptance on separate connections.
+
+On Windows with Chrome and Node installed, run `python browser_check.py` from the directory containing manage.py. The script uses an in-memory SQLite database, temporary uploads, fictional signed-in users and a local mail backend. It uses simulated coordinates to check nearby bank ordering and checks donation, redemption, emergency, exchange and camp forms in a mobile viewport and verifies persisted outcomes. It moves the test camp date after approval to simulate collection. Browser permission prompts, real device GPS, login and external email delivery are outside this script.
+
+
+## Development checks
+
+Run these commands from the directory containing `manage.py` with the project environment active.
+
+```powershell
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test
+python browser_check.py
+```
+
+The PostgreSQL tests require permission to create a separate test database. The nearby search tests cover distance ordering, stock and approval filters, city fallback and incomplete coordinates.
+
+Ruff is an optional development tool. Run `ruff check .` and `ruff format --check .` to verify Python style. Run `ruff format .` to apply formatting. The configuration in `pyproject.toml` excludes generated migrations.
+
+## Location search
+
+- On registration, profile and camp forms, enter an Indian address or PIN, select **Find address**, then choose a suggested point. **Show my distance** measures from the current device without replacing the destination. **Use my location** fills the destination from the device itself. Address search uses Nominatim only on explicit request. Configure GEOCODING_CONTACT_EMAIL and optionally GEOCODING_URL. The public service is intended for low-volume use. Use a dedicated service and shared rate limiting before scaling beyond one process.
+- On Find Blood Banks, choose **Use my location** to update results as the device moves. The visible tab refreshes reported inventory every 30 seconds. **Clear location** stops tracking. City, bank name and PIN work without GPS. Radius filters exclude branches with missing coordinates. Distances are approximate straight-line kilometres. Google Maps opens separately for directions.
+- OpenStreetMap listings are optional, user-triggered snapshots, separate from approved BloodNet banks. They include donation facilities, may be incomplete, and do not verify stock. Public lookup shares rounded coordinates with an Overpass server. Use HTTPS or localhost for geolocation.
+- Run the browser checks with TEST_LIVE_ADDRESS=1 to also exercise a real public Lucknow lookup. The browser uses simulated coordinates for reproducibility.

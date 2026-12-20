@@ -1,0 +1,510 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="registration-page">
+
+    <a href="{% url 'home' %}" class="back-link">
+        &larr; Back to Home
+    </a>
+
+    <div class="registration-layout">
+
+        <!-- Registration information -->
+
+        <aside class="registration-intro">
+
+            <div class="registration-brand-icon">
+
+                <svg viewBox="0 0 24 24"
+                     width="34"
+                     height="34"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     aria-hidden="true">
+
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+
+                </svg>
+
+            </div>
+
+            <span class="registration-eyebrow">
+                JOIN THE BLOODNET COMMUNITY
+            </span>
+
+            {% if registration_role == 'Donor' %}
+
+                <h1>Become a lifesaver.</h1>
+
+                <p>
+                    Your donation can make a meaningful
+                    difference in someone's life.
+                </p>
+
+                <ul class="registration-benefits">
+                    <li>Maintain your digital donation history</li>
+                    <li>Manage your blood savings account</li>
+                    <li>Find nearby blood banks</li>
+                    <li>Discover upcoming donation camps</li>
+                    <li>Request blood during emergencies</li>
+                </ul>
+
+            {% elif registration_role == 'Blood_Bank' %}
+
+                <h1>Connect. Coordinate. Save lives.</h1>
+
+                <p>
+                    Join a connected network of blood banks
+                    supporting efficient blood management.
+                </p>
+
+                <ul class="registration-benefits">
+                    <li>Manage blood inventory</li>
+                    <li>Verify donor records</li>
+                    <li>Respond to emergency requests</li>
+                    <li>Coordinate blood exchanges</li>
+                    <li>Collaborate in donation camps</li>
+                </ul>
+
+            {% elif registration_role == 'Volunteer' %}
+
+                <h1>Make a difference.</h1>
+
+                <p>
+                    Support your community by participating
+                    in blood donation initiatives.
+                </p>
+
+                <ul class="registration-benefits">
+                    <li>Discover upcoming donation camps</li>
+                    <li>Request camp participation</li>
+                    <li>Maintain participation history</li>
+                    <li>Receive important notifications</li>
+                </ul>
+
+            {% endif %}
+
+            <div class="registration-intro-footer">
+
+                <strong>Already part of BloodNet?</strong>
+
+                <a href="{% url 'login' %}">
+                    Sign in to your account &rarr;
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Registration form -->
+
+        <section class="registration-form-card">
+
+            <div class="registration-heading">
+
+                <span class="registration-role-badge">
+                    {{ role_label }} Registration
+                </span>
+
+                <h2>Create your account</h2>
+
+                <p>
+                    Complete the information below
+                    to get started with BloodNet.
+                </p>
+
+            </div>
+
+
+            <!-- Role selection -->
+
+            <div class="registration-role-links">
+
+                <a href="{% url 'register' 'Donor' %}"
+                   class="{% if registration_role == 'Donor' %}active{% endif %}"
+                   {% if registration_role == 'Donor' %}aria-current="page"{% endif %}>
+                    Donor
+                </a>
+
+                <a href="{% url 'register' 'Blood_Bank' %}"
+                   class="{% if registration_role == 'Blood_Bank' %}active{% endif %}"
+                   {% if registration_role == 'Blood_Bank' %}aria-current="page"{% endif %}>
+                    Blood Bank
+                </a>
+
+                <a href="{% url 'register' 'Volunteer' %}"
+                   class="{% if registration_role == 'Volunteer' %}active{% endif %}"
+                   {% if registration_role == 'Volunteer' %}aria-current="page"{% endif %}>
+                    Volunteer
+                </a>
+
+            </div>
+
+
+            {% if registration_role == 'Blood_Bank' %}
+
+                <div class="registration-notice">
+
+                    <strong>Administrator approval required</strong>
+
+                    <p>
+                        Your blood bank account will be reviewed
+                        by an administrator. You can sign in
+                        once your registration is approved.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+
+            <form method="post"
+                  enctype="multipart/form-data"
+                  class="registration-form">
+
+                {% csrf_token %}
+
+
+                <!-- Non-field validation errors -->
+
+                {% if form.non_field_errors or extra.non_field_errors %}
+
+                    <div class="registration-errors" role="alert">
+
+                        {{ form.non_field_errors }}
+
+                        {{ extra.non_field_errors }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Hidden fields -->
+
+                {% for field in form.hidden_fields %}
+
+                    {{ field }}
+                    {{ field.errors }}
+
+                {% endfor %}
+
+                {% for field in extra.hidden_fields %}
+
+                    {{ field }}
+                    {{ field.errors }}
+
+                {% endfor %}
+
+
+                <!-- Account information -->
+
+                <div class="registration-section">
+
+                    <div class="registration-section-heading">
+
+                        <span class="registration-step">1</span>
+
+                        <div>
+                            <h3>Account information</h3>
+                            <p>Enter your personal and login details.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="registration-fields">
+
+                        {% for field in form.visible_fields %}
+
+                            <div class="registration-field {% if field.errors %}has-error{% endif %}">
+
+                                <label for="{{ field.id_for_label }}">
+
+                                    {{ field.label }}
+
+                                    {% if field.field.required %}
+                                        <span class="required-mark">*</span>
+                                    {% endif %}
+
+                                </label>
+
+                                {% if field.field.widget.input_type == 'password' %}
+
+                                    <div class="password-field-wrapper">
+
+                                        {{ field }}
+
+                                        <button
+                                            type="button"
+                                            class="password-toggle"
+                                            data-password-target="{{ field.id_for_label }}"
+                                            aria-label="Show password"
+                                            aria-pressed="false"
+                                        >
+                                            Show
+                                        </button>
+
+                                    </div>
+
+                                {% else %}
+
+                                    {{ field }}
+
+                                {% endif %}
+
+                                {% if field.help_text %}
+
+                                    <div class="registration-help">
+                                        {{ field.help_text }}
+                                    </div>
+
+                                {% endif %}
+
+                                {% for error in field.errors %}
+
+                                    <div class="registration-field-error">
+                                        {{ error }}
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Role-specific profile information -->
+
+                <div class="registration-section">
+
+                    <div class="registration-section-heading">
+
+                        <span class="registration-step">2</span>
+
+                        <div>
+                            <h3>{{ role_label }} information</h3>
+                            <p>Complete your role-specific profile.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="registration-fields">
+
+                        {% for field in extra.visible_fields %}
+
+                            {% if field.name not in location_fields %}
+
+                                <div class="registration-field {% if field.errors %}has-error{% endif %}">
+
+                                    <label for="{{ field.id_for_label }}">
+
+                                        {{ field.label }}
+
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+
+                                        <div class="registration-help">
+                                            {{ field.help_text }}
+                                        </div>
+
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+
+                                        <div class="registration-field-error">
+                                            {{ error }}
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Location information -->
+
+                <div class="registration-section">
+
+                    <div class="registration-section-heading">
+
+                        <span class="registration-step">3</span>
+
+                        <div>
+                            <h3>Location information</h3>
+                            <p>
+                                Help us connect you with relevant
+                                blood donation services.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    {% if extra.latitude %}
+
+                        <div class="registration-location-box">
+
+                            <button
+                                type="button"
+                                id="locate"
+                                class="location-button"
+                                hidden
+                            >
+
+                                <svg viewBox="0 0 24 24"
+                                     width="18"
+                                     height="18"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="2"
+                                     aria-hidden="true">
+
+                                    <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/>
+                                    <circle cx="12" cy="10" r="3"/>
+
+                                </svg>
+
+                                Use my location
+
+                            </button>
+
+                            <p>
+                                Automatically fill your location
+                                or enter your address manually.
+                            </p>
+
+                            <p id="location-status"
+                               role="status"
+                               aria-live="polite">
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                    <div class="registration-fields">
+
+                        {% for field in extra.visible_fields %}
+
+                            {% if field.name in location_fields %}
+
+                                <div class="registration-field
+                                    {% if field.name == 'address' %}full-width{% endif %}
+                                    {% if field.errors %}has-error{% endif %}">
+
+                                    <label for="{{ field.id_for_label }}">
+
+                                        {{ field.label }}
+
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+
+                                        <div class="registration-help">
+                                            {{ field.help_text }}
+                                        </div>
+
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+
+                                        <div class="registration-field-error">
+                                            {{ error }}
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% if extra.latitude %}
+
+                        <small class="location-attribution">
+
+                            Address lookup uses
+
+                            <a href="https://www.openstreetmap.org/copyright"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                &copy; OpenStreetMap contributors
+                            </a>.
+
+                            Your coordinates are sent to the location
+                            service only when you use this feature.
+
+                        </small>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Form submission -->
+
+                <div class="registration-submit-area">
+
+                    <p class="registration-required-note">
+                        Fields marked with
+                        <span class="required-mark">*</span>
+                        are required.
+                    </p>
+
+                    <button type="submit"
+                            class="btn-primary registration-submit">
+
+                        Create {{ role_label }} Account &rarr;
+
+                    </button>
+
+                    <p class="registration-login-link">
+
+                        Already have an account?
+
+                        <a href="{% url 'login' %}">
+                            Sign In
+                        </a>
+
+                    </p>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

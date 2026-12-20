@@ -1,0 +1,67 @@
+{% extends 'core/base.html' %}
+
+{% load static %}
+{% block content %}
+
+<section class="panel form-panel">
+
+    <h1>{{ title|default:'Change password' }}</h1>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {% if stock_choices != None %}
+            {{ stock_choices|json_script:"stock-choices" }}
+            <script defer src="{% static 'core/stock_picker.js' %}"></script>
+        {% endif %}
+        {{ form.as_p }}
+
+        {{ extra.as_p }}
+
+        <button
+            type="button"
+            id="locate"
+            class="location-button"
+            hidden
+        >
+            📍 Use my location
+        </button>
+
+        <p
+            id="location-status"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+        {% if form.latitude or extra.latitude %}
+
+        <small class="location-attribution">
+
+            Address lookup uses
+            <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                © OpenStreetMap contributors
+            </a>.
+
+            Your coordinates are sent to the location service
+            when you use this feature.
+
+        </small>
+
+        {% endif %}
+
+        <button class="btn-primary" type="submit">
+
+            Save and continue
+
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

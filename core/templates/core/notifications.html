@@ -1,0 +1,178 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="page-head">
+
+    <small>ACCOUNT / NOTIFICATIONS</small>
+
+    <h1>Notifications</h1>
+
+    <p>Stay updated with your BloodNet activities.</p>
+
+</div>
+
+<section class="panel">
+
+    <div class="notification-toolbar">
+
+        <div class="notification-tabs">
+
+            <a
+                href="{% url 'notifications' %}"
+                class="notification-tab {% if current_filter == 'all' %}active{% endif %}"
+            >
+                All ({{ total_count }})
+            </a>
+
+            <a
+                href="{% url 'notifications' %}?filter=unread"
+                class="notification-tab {% if current_filter == 'unread' %}active{% endif %}"
+            >
+                Unread ({{ unread_count }})
+            </a>
+
+        </div>
+
+        {% if unread_count %}
+
+        <form
+            method="post"
+            action="{% url 'mark_all_notifications_read' %}"
+        >
+
+            {% csrf_token %}
+
+            <button
+                type="submit"
+                class="mark-all-button"
+            >
+                Mark all as read
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    </div>
+
+    <div class="notification-list">
+
+        {% for notification in page_obj %}
+
+        <article
+            class="notification-item {% if not notification.is_read %}notification-unread{% endif %}"
+        >
+
+            <div class="notification-icon">
+
+                <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                    <path d="M10 21h4"/>
+                </svg>
+
+            </div>
+
+            <div class="notification-content">
+
+                <div class="notification-title">
+
+                    <h4>{{ notification.title }}</h4>
+
+                    {% if not notification.is_read %}
+
+                        <span class="unread-dot"></span>
+
+                    {% endif %}
+
+                </div>
+
+                <p>{{ notification.message }}</p>
+
+                <small>
+                    {{ notification.created_date|date:"d M Y, h:i A" }}
+                </small>
+
+                {% if not notification.is_read %}
+
+                <form
+                    method="post"
+                    action="{% url 'mark_notification_read' notification.pk %}"
+                >
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="filter"
+                        value="{{ current_filter }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="mark-read-button"
+                    >
+                        Mark as read
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="notification-empty">
+
+            <h3>No notifications</h3>
+
+            <p>You are all caught up!</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+    <div class="notification-pagination">
+
+        {% if page_obj.has_previous %}
+
+            <a href="?filter={{ current_filter }}&page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
+
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }}
+            of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+
+            <a href="?filter={{ current_filter }}&page={{ page_obj.next_page_number }}">
+                Next
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

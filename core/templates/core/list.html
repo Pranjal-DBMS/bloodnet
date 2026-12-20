@@ -1,0 +1,475 @@
+﻿{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="page-head records-page-head">
+    <nav class="records-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'dashboard' %}">Dashboard</a> / <span aria-current="page">{{ title }}</span></nav>
+    <a class="detail-back-link" href="{% url 'dashboard' %}">&larr; Back to Dashboard</a>
+
+    <small>MANAGEMENT / {{ title|upper }}</small>
+
+    <h1>{{ title }}</h1>
+
+</div>
+
+<section class="panel records-panel">
+
+    <div class="toolbar">
+
+        <h4>Search and Filters</h4>
+
+        {% if can_create %}
+
+            <a
+                class="btn-primary"
+                href="{% url 'create' k %}"
+            >
+                {% if k == 'emergencies' %}Request emergency blood{% elif k == 'redemptions' %}Withdraw blood credits{% elif k == 'exchanges' %}Request exchange{% elif k == 'stock' %}Adjust stock{% elif k == 'donations' %}Record donation{% elif k == 'camps' %}Create camp{% else %}+ New record{% endif %}
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <div id="results">
+        <p id="records-loading" class="htmx-indicator records-loading" role="status">Loading records...</p>
+
+        {% if k == 'stock' %}
+
+            {% include 'core/stock_summary.html' %}
+
+        {% endif %}
+
+        <form
+            method="get"
+            action="{% url 'listing' k %}"
+            hx-get="{% url 'listing' k %}"
+            hx-target="#results"
+            hx-select="#results"
+            hx-swap="outerHTML"
+            hx-push-url="true"
+            class="advanced-filter-form"
+             hx-indicator="#records-loading"
+        >
+
+            <!-- Search -->
+
+            <div class="filter-search">
+
+                <label for="record-search">
+                    Search Records
+                </label>
+
+                <input
+                    id="record-search"
+                    type="search"
+                    name="q"
+                    value="{{ search_term }}"
+                    placeholder="Search {{ title|lower }}..."
+                    maxlength="200"
+                >
+
+            </div>
+
+            <div class="filter-grid">
+
+                <!-- Dynamic filters -->
+
+                {% for filter in filter_options %}
+
+                    <div class="filter-field">
+
+                        <label for="filter-{{ filter.name }}">
+                            {{ filter.label }}
+                        </label>
+
+                        <select
+                            id="filter-{{ filter.name }}"
+                            name="{{ filter.name }}"
+                        >
+
+                            <option value="">
+                                All
+                            </option>
+
+                            {% for option in filter.options %}
+
+                                <option
+                                    value="{{ option.value }}"
+                                    {% if filter.selected == option.value %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ option.label }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                {% endfor %}
+
+                <!-- Date range -->
+
+                {% if has_date_filter %}
+
+                    <div class="filter-field">
+
+                        <label for="from-date">
+                            From Date
+                        </label>
+
+                        <input
+                            id="from-date"
+                            type="date"
+                            name="from_date"
+                            value="{{ from_date }}"
+                        >
+
+                    </div>
+
+                    <div class="filter-field">
+
+                        <label for="to-date">
+                            To Date
+                        </label>
+
+                        <input
+                            id="to-date"
+                            type="date"
+                            name="to_date"
+                            value="{{ to_date }}"
+                        >
+
+                    </div>
+
+                {% endif %}
+
+                <!-- Stock availability -->
+
+                {% if k == 'stock' %}
+
+                    <div class="filter-field">
+
+                        <label for="min-units">
+                            Minimum Available Units
+                        </label>
+
+                        <input
+                            id="min-units"
+                            type="number"
+                            name="min_units"
+                            min="0"
+                            value="{{ min_units }}"
+                            placeholder="Enter units"
+                        >
+
+                    </div>
+
+                {% endif %}
+
+                <!-- Sorting -->
+
+                <div class="filter-field">
+
+                    <label for="sort-records">
+                        Sort By
+                    </label>
+
+                    <select
+                        id="sort-records"
+                        name="sort"
+                    >
+
+                        {% for option in sort_options %}
+
+                            <option
+                                value="{{ option.value }}"
+                                {% if selected_sort == option.value %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ option.label }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <!-- Page size -->
+
+                <div class="filter-field">
+
+                    <label for="page-size">
+                        Records Per Page
+                    </label>
+
+                    <select
+                        id="page-size"
+                        name="page_size"
+                    >
+
+                        {% for size in page_sizes %}
+
+                            <option
+                                value="{{ size }}"
+                                {% if page_size == size %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ size }} records
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="filter-buttons">
+
+                <button type="submit">
+                    Apply Filters
+                </button>
+
+                <a
+                    href="{% url 'listing' k %}"
+                    class="reset-filter-button"
+                >
+                    Reset Filters
+                </a>
+
+            </div>
+
+        </form>
+
+        {% if filter_error %}
+
+            <div class="notice error" role="alert">
+                {{ filter_error }}
+            </div>
+
+        {% endif %}
+
+        <!-- Record summary -->
+
+        <div class="records-summary">
+
+            <p>
+
+                {% if total_records %}
+
+                    Showing
+
+                    <strong>
+                        {{ page_obj.start_index }}
+                        -
+                        {{ page_obj.end_index }}
+                    </strong>
+
+                    of
+
+                    <strong>
+                        {{ total_records }}
+                    </strong>
+
+                    records
+
+                {% else %}
+
+                    No matching records found.
+
+                {% endif %}
+
+            </p>
+
+            {% if k == 'banks' or k == 'camps' %}
+
+                <button
+                    type="button"
+                    id="nearby"
+                >
+                    Sort this page by nearby location
+                </button>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Existing records table -->
+
+        <div class="table-wrap records-table-wrap" tabindex="0" role="region" aria-label="Records table">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                            {% for h in headers %}
+
+                                <th>{{ h }}</th>
+
+                            {% endfor %}
+
+                            {% if k == 'stock' %}
+
+                                <th>Stock Status</th>
+
+                            {% endif %}
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for row in rows %}
+
+                        <tr
+
+                            {% if row.coords %}
+
+                                data-lat="{{ row.coords.0|default_if_none:'' }}"
+
+                                data-lon="{{ row.coords.1|default_if_none:'' }}"
+
+                            {% endif %}
+
+                        >
+
+                            <td>#{{ row.id }}</td>
+
+                            {% for value in row.values %}
+
+                                <td>
+                                    {{ value|default_if_none:'—' }}
+                                </td>
+
+                            {% endfor %}
+
+                            {% if k == 'stock' %}
+
+                                <td>
+                                    <span class="stock-badge stock-{{ row.stock_status|lower }}">
+                                        {{ row.stock_status_label }}
+                                    </span>
+                                </td>
+
+                            {% endif %}
+
+                            <td class="record-actions-cell">
+
+                                <a
+                                        href="{% url 'detail' k row.id %}"
+                                        class="view-details-button"
+                                    >
+                                        View Details
+                                </a>
+
+                                {% if row.receipt %}
+
+                                    <a href="{% url 'receipt' row.id %}">
+                                        Receipt
+                                    </a>
+
+                                {% endif %}
+
+                                {% if row.actions %}
+                                    <small class="record-action-hint">Actions in details</small>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="{% if k == 'stock' %}{{ headers|length|add:3 }}{% else %}{{ headers|length|add:2 }}{% endif %}">
+
+                                <div class="records-empty">
+
+                                    <h4>No records found</h4>
+
+                                    <p>
+                                        Try changing your search
+                                        or filters.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Pagination -->
+
+        {% if page_obj.paginator.num_pages > 1 %}
+
+            <nav
+                class="records-pagination"
+                aria-label="Record pagination"
+            >
+
+                {% if page_obj.has_previous %}
+
+                    <a href="?{{ pagination_query }}&page=1">
+                        First
+                    </a>
+
+                    <a href="?{{ pagination_query }}&page={{ page_obj.previous_page_number }}">
+                        Previous
+                    </a>
+
+                {% endif %}
+
+                <span class="current-page">
+
+                    Page {{ page_obj.number }}
+
+                    of {{ page_obj.paginator.num_pages }}
+
+                </span>
+
+                {% if page_obj.has_next %}
+
+                    <a href="?{{ pagination_query }}&page={{ page_obj.next_page_number }}">
+                        Next
+                    </a>
+
+                    <a href="?{{ pagination_query }}&page={{ page_obj.paginator.num_pages }}">
+                        Last
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}
+

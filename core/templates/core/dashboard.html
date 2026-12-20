@@ -1,0 +1,98 @@
+
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="page-head">
+
+    <small>YOUR WORKSPACE</small>
+
+    <h1>
+        Welcome, {{ user.first_name|default:user.email }}
+    </h1>
+
+    <p>
+        Review your BloodNet activity and manage your tasks.
+    </p>
+
+</div>
+
+
+{% if role == 'Admin' and analytics %}
+
+    {% include 'core/admin_analytics.html' %}
+
+{% endif %}
+
+
+{% if stock_summary %}
+
+    {% if role == 'Admin' %}
+
+        <div class="analytics-heading">
+            <div>
+                <h2>All Stock Records</h2>
+                <p>
+                    Stock monitoring across all registered blood banks.
+                </p>
+            </div>
+        </div>
+
+    {% endif %}
+
+    {% include 'core/stock_summary.html' %}
+
+{% endif %}
+
+
+{% if role == 'Admin' %}
+
+    <div class="analytics-heading">
+
+        <div>
+            <h2>Manage System Records</h2>
+            <p>Access individual BloodNet modules.</p>
+        </div>
+
+    </div>
+
+{% endif %}
+
+
+<div class="cards">
+
+    {% for name,count,k in stats %}
+
+        <article>
+
+            <small>{{ name }}</small>
+
+            <h2 class="metric">{{ count }}</h2>
+
+            <a href="{% url 'listing' k %}">
+                View records &rarr;
+            </a>
+
+        </article>
+
+    {% endfor %}
+
+</div>
+
+
+{% if role == 'Admin' and analytics %}
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+        defer
+    ></script>
+
+    <script
+        src="{% static 'core/admin_analytics.js' %}?v=2"
+        defer
+    ></script>
+
+{% endif %}
+
+{% endblock %}

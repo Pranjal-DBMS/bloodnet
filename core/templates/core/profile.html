@@ -1,0 +1,122 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<section class="panel form-panel">
+
+    <h1>My Profile</h1>
+
+    <p class="profile-description">
+        View and manage your BloodNet account information.
+    </p>
+
+    <div class="profile-summary">
+
+        <div class="profile-avatar">
+            {{ user.email|first|upper }}
+        </div>
+
+        <h3>
+            {{ user.get_full_name|default:user.email }}
+        </h3>
+
+        <p>{{ user.email }}</p>
+
+        <span class="profile-role">
+            {{ role }}
+        </span>
+
+    </div>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <h4 class="profile-heading">
+            Personal Information
+        </h4>
+
+        <p>
+            <label>Email Address</label>
+
+            <input
+                type="email"
+                value="{{ user.email }}"
+                readonly
+            >
+
+            <small>
+                Registered email cannot be changed directly.
+            </small>
+        </p>
+
+        {{ form.as_p }}
+
+        {% if extra %}
+
+            <h4 class="profile-heading">
+                Profile Details
+            </h4>
+
+            {{ extra.as_p }}
+
+            <button
+                type="button"
+                id="locate"
+                class="location-button"
+                hidden
+            >
+                Use my location
+            </button>
+
+            <p
+                id="location-status"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+            <small class="location-attribution">
+
+                Address lookup uses
+
+                <a
+                    href="https://www.openstreetmap.org/copyright"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    OpenStreetMap contributors
+                </a>.
+
+                Your coordinates are sent to the location
+                service when you use this feature.
+
+            </small>
+
+        {% endif %}
+
+        <button class="btn-primary" type="submit">
+            Update Profile
+        </button>
+
+    </form>
+
+    <div class="profile-security">
+
+        <h4>Account Security</h4>
+
+        <p>
+            Keep your account secure by using a strong password.
+        </p>
+
+        <a
+            href="{% url 'password' %}"
+            class="password-link"
+        >
+            Change Password
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
