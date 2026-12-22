@@ -89,7 +89,7 @@ Pushes and pull requests to main run Django tests on PostgreSQL 16 and build the
 
 For the owner deployment, connect the GitHub repository to Render and select main. Review the Blueprint and confirm that both the web service and Postgres have the Free plan. Render generates the secrets and connects the database. Subsequent main deployments use After CI Checks Pass. Check the revision in Events and verify that /healthz/ returns HTTP 200 with status ok.
 
-On the first boot of an empty database only, sign in through the administrator portal with admin@example.invalid and the generated INITIAL_ADMIN_PASSWORD from the private Render environment. Change the password immediately, then remove INITIAL_ADMIN_PASSWORD from the service and Blueprint. No local users or stock are copied. Never commit credentials.
+Set INITIAL_ADMIN_EMAIL to your own mailbox before first boot. On an empty database the start script runs `python manage.py bootstrap_demo_admin` using that email and the generated INITIAL_ADMIN_PASSWORD (24+ characters). Existing accounts are left unchanged. Sign in through the administrator portal. Change the password immediately, then remove INITIAL_ADMIN_PASSWORD from the service and Blueprint. No local users or stock are copied. Never commit credentials.
 
 Use fictional data only. Free Postgres expires after 30 days, uploaded files are temporary, and this demo disables outbound email. Password reset delivery requires a separate mail provider. Back up any required test data before expiry. See [Render Free limits](https://render.com/docs/free).
 
@@ -104,3 +104,16 @@ Change it under Password after signing in. Keep passwords out of Git, chat and s
 Only the active, original demo administrator is eligible. This operation invalidates existing
 sessions for that account. A previously consumed recovery password cannot reset the account
 again. The initial password variable only applies on a completely empty database.
+
+### Change the administrator sign-in email
+
+Configure SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD for TLS mail delivery.
+Open Account Settings and select Change Email. Enter the current password.
+Confirm separate codes from the current and new mailboxes within ten minutes.
+Five incorrect attempts invalidate the codes. Wait one minute between requests.
+
+For the original admin@example.invalid demo superuser only, generate a temporary
+ADMIN_EMAIL_SETUP_KEY with `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+Set it privately on the server, restart the app and enter it in place of the old
+mailbox check. Verify the new mailbox, then remove the key and restart.
+The demo password recovery command no longer applies after this change.

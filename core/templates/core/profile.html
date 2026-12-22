@@ -4,7 +4,7 @@
 
 <section class="panel form-panel">
 
-    <h1>My Profile</h1>
+    <h1>{% if user.is_superuser or user.role == 'Admin' %}Account Settings{% else %}My Profile{% endif %}</h1>
 
     <p class="profile-description">
         View and manage your BloodNet account information.
@@ -46,7 +46,11 @@
             >
 
             <small>
-                Registered email cannot be changed directly.
+                {% if user.is_superuser or user.role == 'Admin' %}
+                    <a class="password-link" href="{% url 'admin_email' %}">Change Email</a>
+                {% else %}
+                    Registered email cannot be changed directly.
+                {% endif %}
             </small>
         </p>
 

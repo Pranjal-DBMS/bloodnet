@@ -1,0 +1,31 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<section class="panel form-panel">
+    <h1>Change Email</h1>
+    <p>Current sign-in email: <strong>{{ user.email }}</strong></p>
+    {% if pending %}
+        <p>Enter the code sent to <strong>{{ pending.email }}</strong>{% if not demo %} and the separate code sent to your current address{% endif %}.</p>
+        <p>Codes expire after 10 minutes. Attempts left: {{ pending.attempts }}.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ codes.as_p }}
+            <button class="btn-primary" name="action" value="verify">Verify and update email</button>
+            <button name="action" value="cancel" formnovalidate>Cancel request</button>
+        </form>
+    {% endif %}
+    <details {% if not pending or address.errors %}open{% endif %}>
+        <summary>{% if pending %}Request fresh codes{% else %}Verify a new address{% endif %}</summary>
+        {% if demo %}
+            <p>For this demo account, use the private ADMIN_EMAIL_SETUP_KEY from your server and a code from your new mailbox.</p>
+        {% else %}
+            <p>You need access to both mailboxes. After verification, sign in again with your new email.</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {{ address.as_p }}
+            <button class="btn-primary" name="action" value="send">Send verification code{% if not demo %}s{% endif %}</button>
+        </form>
+    </details>
+    <p><a class="password-link" href="{% url 'profile' %}">Back to Account Settings</a></p>
+</section>
+{% endblock %}

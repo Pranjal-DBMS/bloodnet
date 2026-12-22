@@ -2,6 +2,8 @@ from django.contrib.auth import views as auth
 from django.urls import path
 
 from core import views as v
+from core.admin_email import admin_email
+from core.idle import session_status
 
 from .health import health
 
@@ -35,6 +37,7 @@ urlpatterns = [
     ),
     path("api/address-search/", v.address_search, name="address_search"),
     path("", v.home, name="home"),
+    path("session/status/", session_status, name="session_status"),
     path("login/", v.BloodNetLoginView.as_view(), name="login"),
     path("api/reverse-geocode/", v.reverse_geocode, name="reverse_geocode"),
     path("logout/", auth.LogoutView.as_view(), name="logout"),
@@ -54,6 +57,7 @@ urlpatterns = [
     ),
     path("register/<str:role>/", v.register, name="register"),
     path("dashboard/", v.dashboard, name="dashboard"),
+    path("account/email/", admin_email, name="admin_email"),
     path("profile/", v.profile, name="profile"),
     path("records/<str:k>/", v.listing, name="listing"),
     path("records/<str:k>/new/", v.create, name="create"),

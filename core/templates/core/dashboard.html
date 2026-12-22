@@ -84,12 +84,12 @@
 {% if role == 'Admin' and analytics %}
 
     <script
-        src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+        src="{% static 'core/vendor/chartjs/dist/chart.umd.js' %}?v=4.4.7"
         defer
     ></script>
 
     <script
-        src="{% static 'core/admin_analytics.js' %}?v=2"
+        src="{% static 'core/admin_analytics.js' %}?v=3"
         defer
     ></script>
 

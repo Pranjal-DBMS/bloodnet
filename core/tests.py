@@ -2561,6 +2561,9 @@ class AdminAnalyticsTests(TestCase):
         self.assertContains(response, "admin_analytics.css")
 
         self.assertContains(response, "inventoryChart")
+        self.assertContains(response, "vendor/chartjs/dist/chart.umd.js")
+        self.assertNotContains(response, "cdn.jsdelivr.net/npm/chart.js")
+        self.assertContains(response, "<canvas", count=7)
 
     # 12. Non-admin dashboard data privacy
 

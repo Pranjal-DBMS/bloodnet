@@ -41,6 +41,15 @@ class User(AbstractUser):
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
 
+    class Meta(AbstractUser.Meta):
+        constraints = [
+            models.UniqueConstraint(
+                models.Value(1),
+                condition=models.Q(is_active=True) & (models.Q(is_superuser=True) | models.Q(role="Admin")),
+                name="one_active_bloodnet_admin",
+            )
+        ]
+
 
 class Location(models.Model):
     address = models.TextField()
@@ -682,3 +691,8 @@ class DemoAdminRecovery(models.Model):
 
     password_hash = models.CharField(max_length=128, editable=False)
     used_at = models.DateTimeField(auto_now_add=True)
+
+
+class AdminEmailChange(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    state = models.JSONField(default=dict)

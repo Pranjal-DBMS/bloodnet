@@ -9,21 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    // Chart.js loading failure
-
-    if (typeof Chart === "undefined") {
-
-        document.querySelectorAll(".analytics-chart")
-            .forEach((container) => {
-
-                container.textContent =
-                    "Chart unavailable. Please refer to the report values.";
-
-            });
-
-        return;
-    }
-
     const data = JSON.parse(dataElement.textContent);
 
     const colors = [
@@ -41,40 +26,28 @@ document.addEventListener("DOMContentLoaded", () => {
     Chart.defaults.color = "#475569";
 
 
-    // 1. Empty chart handling
-
-    function showEmptyChart(
-        canvas,
-        title = "No records available",
-        description = "Data will appear here when records become available."
-    ) {
-
-        const container = document.createElement("div");
-
-        container.className = "analytics-empty-state";
-
-        const icon = document.createElement("div");
-
-        icon.className = "analytics-empty-icon";
-
-        icon.setAttribute("aria-hidden", "true");
-
-        icon.textContent = "\u25A5";
-
-        const heading = document.createElement("strong");
-
-        heading.textContent = title;
-
-        const message = document.createElement("p");
-
-        message.textContent = description;
-
-        container.append(icon, heading, message);
-
-        canvas.parentElement.replaceChildren(container);
-
-    }
-
+    // Keep the real zero values in the legend and render a neutral ring.
+    const emptyRing = {
+        id: "emptyRing",
+        afterDraw(chart) {
+            if (!chart.data.datasets[0].data.every(value => Number(value) === 0)) return;
+            const {ctx, chartArea: {left, top, width, height}} = chart;
+            const radius = Math.min(width, height) / 2;
+            ctx.save();
+            ctx.translate(left + width / 2, top + height / 2);
+            ctx.strokeStyle = "#e2e8f0";
+            ctx.lineWidth = radius * 0.32;
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * 0.8, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = "#475569";
+            ctx.font = "600 20px system-ui";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("0", 0, 0);
+            ctx.restore();
+        }
+    };
 
     // 2. Reusable doughnut chart
 
@@ -86,21 +59,10 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const total = dataset.data.reduce(
-            (sum, value) => sum + value,
-            0
-        );
-
-        if (total === 0) {
-
-            showEmptyChart(canvas);
-
-            return;
-        }
-
         new Chart(canvas, {
 
             type: "doughnut",
+            plugins: [emptyRing],
 
             data: {
 
@@ -152,99 +114,75 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (inventoryCanvas && data.inventory) {
 
-        const inventoryTotal = data.inventory.datasets.reduce(
-            (total, dataset) => {
+        new Chart(inventoryCanvas, {
 
-                return total + dataset.data.reduce(
-                    (sum, value) => sum + Number(value),
-                    0
-                );
+            type: "bar",
+
+            data: {
+
+                labels: data.inventory.labels,
+
+                datasets: data.inventory.datasets.map(
+                    (dataset, index) => ({
+
+                        ...dataset,
+
+                        backgroundColor: colors[index],
+
+                        borderRadius: 4,
+
+                        maxBarThickness: 55
+
+                    })
+                )
 
             },
-            0
-        );
 
-        if (inventoryTotal === 0) {
+            options: {
 
-            showEmptyChart(
-                inventoryCanvas,
-                "No available blood inventory",
-                "There are currently no available blood units across active and approved blood banks."
-            );
+                responsive: true,
 
-        } else {
+                maintainAspectRatio: false,
 
-            new Chart(inventoryCanvas, {
+                scales: {
 
-                type: "bar",
-
-                data: {
-
-                    labels: data.inventory.labels,
-
-                    datasets: data.inventory.datasets.map(
-                        (dataset, index) => ({
-
-                            ...dataset,
-
-                            backgroundColor: colors[index],
-
-                            borderRadius: 4,
-
-                            maxBarThickness: 55
-
-                        })
-                    )
-
-                },
-
-                options: {
-
-                    responsive: true,
-
-                    maintainAspectRatio: false,
-
-                    scales: {
-
-                        x: {
-                            stacked: true
-                        },
-
-                        y: {
-
-                            stacked: true,
-
-                            beginAtZero: true,
-
-                            ticks: {
-                                precision: 0
-                            },
-
-                            title: {
-                                display: true,
-                                text: "Available Units"
-                            }
-
-                        }
-
+                    x: {
+                        stacked: true
                     },
 
-                    plugins: {
+                    y: {
 
-                        legend: {
-                            position: "bottom"
+                        stacked: true,
+
+                        beginAtZero: true,
+                        suggestedMax: 1,
+
+                        ticks: {
+                            precision: 0
+                        },
+
+                        title: {
+                            display: true,
+                            text: "Available Units"
                         }
 
                     }
 
+                },
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    }
+
                 }
 
-            });
+            }
 
-        }
+        });
 
     }
-
 
     // 4. Monthly activity line chart
 
@@ -309,6 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     y: {
 
                         beginAtZero: true,
+                        suggestedMax: 1,
 
                         ticks: {
                             precision: 0

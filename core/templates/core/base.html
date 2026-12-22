@@ -152,7 +152,7 @@
                     class="header-link {% if current_url == 'profile' %}active{% endif %}"
                     {% if current_url == 'profile' %}aria-current="page"{% endif %}
                 >
-                    Profile
+                    {% if role == 'Admin' %}Account Settings{% else %}Profile{% endif %}
                 </a>
 
                 <a
@@ -475,7 +475,7 @@
 
                         <span class="nav-indicator"></span>
 
-                        My Profile
+                        {% if user.is_superuser or user.role == 'Admin' %}Account Settings{% else %}My Profile{% endif %}
 
                     </a>
 
@@ -577,6 +577,14 @@
 
     <!-- Application JavaScript -->
 
+    {% if user.is_authenticated %}
+        <script src="{% static 'core/idle.js' %}" defer
+                data-url="{% url 'session_status' %}"
+                data-login="{{ request.idle_login }}"
+                data-token="{{ csrf_token }}"
+                data-user="{{ user.pk }}"
+                data-seconds="{{ request.idle_remaining }}"></script>
+    {% endif %}
     <script src="{% static 'core/app.js' %}?v=2"></script>
     <script src="{% static 'core/location.js' %}" defer></script>
 

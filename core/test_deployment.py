@@ -11,9 +11,10 @@ from .models import User
 class DemoAdminTests(TestCase):
     def test_bootstrap_only_once(self):
         password = secrets.token_urlsafe(32)
-        with patch.dict("os.environ", INITIAL_ADMIN_PASSWORD=password):
+        with patch.dict("os.environ", INITIAL_ADMIN_PASSWORD=password, INITIAL_ADMIN_EMAIL="Owner@example.com"):
             call_command("bootstrap_demo_admin")
         user = User.objects.get()
+        self.assertEqual(user.email, "owner@example.com")
         self.assertTrue(user.is_superuser)
         self.assertTrue(user.check_password(password))
         with patch.dict("os.environ", INITIAL_ADMIN_PASSWORD=secrets.token_urlsafe(32)):
@@ -34,9 +35,9 @@ class DemoAdminTests(TestCase):
 class DemoRecoveryTests(TestCase):
     def setUp(self):
         self.original = secrets.token_urlsafe(32)
-        with patch.dict("os.environ", INITIAL_ADMIN_PASSWORD=self.original):
-            call_command("bootstrap_demo_admin")
-        self.user = User.objects.get()
+        self.user = User.objects.create_superuser(
+            username="demo_admin", email="admin@example.invalid", password=self.original, role="Admin"
+        )
 
     def recover(self, password):
         from io import StringIO
@@ -86,3 +87,17 @@ class DemoRecoveryTests(TestCase):
         self.assertTrue(other.check_password(self.original))
         self.assertTrue(self.user.check_password(self.original))
         self.assertFalse(self.user.is_active)
+
+
+class SingleAdminTests(TestCase):
+    def test_role_and_superuser_share_one_active_slot(self):
+        from django.db import IntegrityError, transaction
+
+        owner = User.objects.create_user(username="owner", email="owner@example.com", role="Admin")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            User.objects.create_user(username="second", email="two@example.com", is_superuser=True)
+        owner.is_active = False
+        owner.save()
+        User.objects.create_user(username="second", email="two@example.com", is_superuser=True)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            User.objects.filter(pk=owner.pk).update(is_active=True)
