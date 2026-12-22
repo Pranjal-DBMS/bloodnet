@@ -44,7 +44,7 @@ def digest(purpose, value):
 
 def issue(user, email, demo, now):
     if settings.EMAIL_BACKEND.endswith(("console.EmailBackend", "dummy.EmailBackend")):
-        raise OSError("Configure SMTP")
+        raise OSError("Configure email delivery")
     state = dict(email=email, source=user.email, sent=now, attempts=5, auth=user.get_session_auth_hash())
     recipients = {"new": email}
     if not demo:
@@ -120,7 +120,7 @@ def process(request):
             try:
                 pending = issue(user, data["email"], demo, now)
             except (OSError, SMTPException):
-                address.add_error(None, "Could not send verification email. Check SMTP settings.")
+                address.add_error(None, "Could not send verification email. Check email settings.")
             else:
                 AdminEmailChange.objects.update_or_create(user=user, defaults={"state": pending})
                 return redirect("admin_email")

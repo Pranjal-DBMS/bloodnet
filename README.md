@@ -107,7 +107,12 @@ again. The initial password variable only applies on a completely empty database
 
 ### Change the administrator sign-in email
 
-Configure SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD for TLS mail delivery.
+On Render, set BREVO_API_KEY and BREVO_SENDER_EMAIL in the private service environment.
+Use a transactional API key and a sender verified in Brevo. Save and redeploy.
+Both values together enable HTTPS delivery for notifications, OTP and password resets.
+Test with a real mailbox and check transactional logs in Brevo. Demo .invalid addresses
+cannot receive mail. Without Brevo, configure SMTP_HOST, SMTP_PORT, SMTP_USER and
+SMTP_PASSWORD where SMTP is available. Production without either provider discards email.
 Open Account Settings and select Change Email. Enter the current password.
 Confirm separate codes from the current and new mailboxes within ten minutes.
 Five incorrect attempts invalidate the codes. Wait one minute between requests.

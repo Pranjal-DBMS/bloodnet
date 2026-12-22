@@ -28,5 +28,5 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 # Never log password reset URLs if no mail provider is configured.
-if not base.EMAIL_HOST:
+if not base.EMAIL_HOST and base.EMAIL_BACKEND != "core.brevo.BrevoBackend":
     EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
